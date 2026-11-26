@@ -1,0 +1,11 @@
+{
+  "name": "kerbsentra-backend-tooling",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "typecheck": "pyright"
+  },
+  "devDependencies": {
+    "pyright": "1.1.414"
+  }
+}

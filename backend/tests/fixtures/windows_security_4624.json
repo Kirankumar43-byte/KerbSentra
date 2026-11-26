@@ -1,0 +1,19 @@
+{
+  "event_id": "win-security-4624-0001",
+  "recorded_at": "2026-11-25T00:00:00Z",
+  "payload": {
+    "provider": "Microsoft-Windows-Security-Auditing",
+    "channel": "Security",
+    "event_id": 4624,
+    "computer": "LAB-WIN-01",
+    "event_data": {
+      "TargetUserName": "LAB\\Administrator",
+      "SubjectUserName": "SYSTEM",
+      "IpAddress": "192.0.2.10",
+      "LogonType": "10",
+      "Status": "0x0",
+      "TargetLogonId": "0x2a7f1",
+      "Password": "must-not-be-normalized"
+    }
+  }
+}

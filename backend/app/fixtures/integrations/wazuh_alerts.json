@@ -1,0 +1,73 @@
+{
+  "source_type": "wazuh",
+  "data_class": "synthetic_fixture",
+  "events": [
+    {
+      "offset_seconds": 180,
+      "event": {
+        "event_id": "wazuh-fixture-4625-001",
+        "idempotency_key": "wazuh-fixture-4625-001",
+        "payload": {
+          "rule": {
+            "id": "1002",
+            "level": 5,
+            "description": "Windows failed logon",
+            "mitre": {"id": "T1110"}
+          },
+          "agent": {"id": "001", "name": "LAB-WIN-01"},
+          "location": "eventlog",
+          "data": {
+            "srcip": "10.20.30.41",
+            "dstuser": "lab\\alice",
+            "srcuser": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "offset_seconds": 120,
+      "event": {
+        "event_id": "wazuh-fixture-sysmon-001",
+        "idempotency_key": "wazuh-fixture-sysmon-001",
+        "payload": {
+          "rule": {
+            "id": "2001",
+            "level": 7,
+            "description": "Sysmon process created",
+            "mitre": {"id": "T1059"}
+          },
+          "agent": {"id": "001", "name": "LAB-WIN-01"},
+          "location": "sysmon",
+          "data": {
+            "srcip": "10.20.30.41",
+            "user": "lab\\alice",
+            "image": "C:\\Windows\\System32\\powershell.exe",
+            "command_line": "powershell.exe -NoProfile -Command Write-Output lab"
+          }
+        }
+      }
+    },
+    {
+      "offset_seconds": 60,
+      "event": {
+        "event_id": "wazuh-fixture-4732-001",
+        "idempotency_key": "wazuh-fixture-4732-001",
+        "payload": {
+          "rule": {
+            "id": "1007",
+            "level": 10,
+            "description": "Privileged group membership change",
+            "mitre": {"id": "T1098"}
+          },
+          "agent": {"id": "002", "name": "LAB-DC-01"},
+          "location": "eventlog",
+          "data": {
+            "srcip": "10.20.30.10",
+            "dstuser": "lab\\bob",
+            "srcuser": "lab\\admin"
+          }
+        }
+      }
+    }
+  ]
+}

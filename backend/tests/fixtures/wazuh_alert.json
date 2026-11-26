@@ -1,0 +1,16 @@
+{
+  "event_id": "wazuh-alert-0001",
+  "recorded_at": "2026-11-25T00:00:00Z",
+  "payload": {
+    "timestamp": "2026-11-25T00:00:00Z",
+    "rule": {
+      "id": "1002",
+      "level": 5,
+      "description": "Windows error event",
+      "mitre": {"id": "T1078"}
+    },
+    "agent": {"id": "004", "name": "LAB-WIN-01"},
+    "data": {"srcip": "198.51.100.7", "dstuser": " LAB\\svc_backup ", "srcuser": "SYSTEM"},
+    "location": "win-evt-channel"
+  }
+}

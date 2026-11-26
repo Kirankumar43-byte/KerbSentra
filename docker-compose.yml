@@ -1,0 +1,120 @@
+name: kerbsentra
+
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kerbsentra}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_NAME: KERBSENTRA
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://127.0.0.1:8080}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-127.0.0.1,localhost}
+      TRUST_PROXY_HEADERS: "true"
+      SECURITY_HEADERS_ENABLED: "true"
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-kerbsentra}"
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      RATE_LIMIT_BACKEND: redis
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_COOKIE_SAMESITE: strict
+      INGESTION_SHARED_SECRET: ${INGESTION_SHARED_SECRET:?INGESTION_SHARED_SECRET is required}
+      RESPONSE_MODE: simulation
+      DIRECTORY_READ_ONLY: "true"
+      WAZUH_INTEGRATION_MODE: ${WAZUH_INTEGRATION_MODE:-disabled}
+      DIRECTORY_INTEGRATION_MODE: ${DIRECTORY_INTEGRATION_MODE:-disabled}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      EVIDENCE_STORAGE_DIR: /app/var/evidence
+    volumes:
+      - evidence_data:/app/var/evidence
+    networks:
+      - private
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    networks:
+      - private
+
+  proxy:
+    image: nginxinc/nginx-unprivileged:1.29-alpine
+    profiles:
+      - tls
+    restart: unless-stopped
+    depends_on:
+      - api
+      - web
+    ports:
+      - "127.0.0.1:${HTTPS_PORT:-8443}:8080"
+    volumes:
+      - ./infrastructure/nginx/tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERT_DIR:-./infrastructure/tls}/fullchain.pem:/etc/nginx/certs/fullchain.pem:ro
+      - ${TLS_CERT_DIR:-./infrastructure/tls}/privkey.pem:/etc/nginx/certs/privkey.pem:ro
+    networks:
+      - private
+
+volumes:
+  postgres_data:
+  redis_data:
+  evidence_data:
+
+networks:
+  private:

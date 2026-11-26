@@ -1,0 +1,63 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+*.kdbx
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.python-version
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+coverage/
+*.tsbuildinfo
+
+# Editor and OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime data and logs
+*.log
+infrastructure/**/data/
+tmp/
+temp/
+backend/var/
+
+# Telemetry captures and lab evidence. Keep synthetic fixtures that are
+# intentionally committed under detection-rules/fixtures and lab/simulations.
+lab/**/captures/
+lab/**/*.evtx
+lab/**/*.etl
+*.pcap
+*.pcapng

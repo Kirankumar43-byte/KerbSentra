@@ -1,0 +1,89 @@
+name: backend checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: kerbsentra
+          POSTGRES_USER: kerbsentra
+          POSTGRES_PASSWORD: ci-only-postgres-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kerbsentra -d kerbsentra"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+asyncpg://kerbsentra:ci-only-postgres-password@localhost:5432/kerbsentra
+      TEST_DATABASE_URL: postgresql+asyncpg://kerbsentra:ci-only-postgres-password@localhost:5432/kerbsentra
+      POSTGRES_USER: kerbsentra
+      POSTGRES_PASSWORD: ci-only-postgres-password
+      REDIS_ENABLED: "false"
+      RATE_LIMIT_BACKEND: memory
+      AUTH_COOKIE_SECURE: "false"
+      CORS_ORIGINS: http://localhost:5173
+      WAZUH_INTEGRATION_MODE: fixture
+      DIRECTORY_INTEGRATION_MODE: fixture
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.10"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24.12.0"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Generate test secrets
+        run: |
+          echo "JWT_SIGNING_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(64))')" >> "$GITHUB_ENV"
+          echo "INGESTION_SHARED_SECRET=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        run: uv sync --extra dev
+      - name: Check formatting
+        run: |
+          source .venv/bin/activate
+          python -m ruff format --check app tests migrations
+      - name: Lint
+        run: |
+          source .venv/bin/activate
+          python -m ruff check .
+      - name: Type check
+        run: |
+          npm ci
+          npm run typecheck
+      - name: Apply migrations
+        run: |
+          source .venv/bin/activate
+          python -m alembic upgrade head
+          python -m alembic current
+          python -m alembic check
+      - name: Test
+        run: |
+          source .venv/bin/activate
+          python -m pytest -q
+      - name: Audit Python dependencies
+        run: |
+          source .venv/bin/activate
+          python -m pip_audit

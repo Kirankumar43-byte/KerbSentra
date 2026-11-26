@@ -1,0 +1,11 @@
+{
+  "include": ["app"],
+  "exclude": [".venv", "migrations", "node_modules", "tests"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "strict",
+  "reportMissingTypeStubs": false,
+  "reportUnknownMemberType": false,
+  "reportUnnecessaryTypeIgnoreComment": true
+}

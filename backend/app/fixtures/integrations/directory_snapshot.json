@@ -1,0 +1,70 @@
+{
+  "data_class": "synthetic_fixture",
+  "identities": [
+    {
+      "object_guid": "fixture-guid-alice",
+      "normalized_name": "lab\\alice",
+      "sam_account_name": "alice",
+      "user_principal_name": "alice@lab.example",
+      "sid": "S-1-5-21-1000-1000-1000-1101",
+      "display_name": "Alice Lab User",
+      "email": "alice@lab.example",
+      "kind": "user",
+      "enabled": true,
+      "privilege_tier": "standard",
+      "attributes": {"fixture": true, "source_of_truth": "directory_snapshot"}
+    },
+    {
+      "object_guid": "fixture-guid-admin",
+      "normalized_name": "lab\\admin",
+      "sam_account_name": "admin",
+      "user_principal_name": "admin@lab.example",
+      "sid": "S-1-5-21-1000-1000-1000-1102",
+      "display_name": "Lab Administrator",
+      "email": "admin@lab.example",
+      "kind": "privileged_user",
+      "enabled": true,
+      "privilege_tier": "domain_admin",
+      "attributes": {"fixture": true, "source_of_truth": "directory_snapshot"}
+    },
+    {
+      "object_guid": "fixture-guid-bob",
+      "normalized_name": "lab\\bob",
+      "sam_account_name": "bob",
+      "user_principal_name": "bob@lab.example",
+      "sid": "S-1-5-21-1000-1000-1000-1103",
+      "display_name": "Bob Lab User",
+      "email": "bob@lab.example",
+      "kind": "service_account",
+      "enabled": true,
+      "privilege_tier": "standard",
+      "attributes": {"fixture": true, "source_of_truth": "directory_snapshot"}
+    }
+  ],
+  "assets": [
+    {
+      "object_guid": "fixture-guid-win01",
+      "normalized_name": "lab-win-01",
+      "hostname": "LAB-WIN-01",
+      "fqdn": "lab-win-01.lab.example",
+      "ip_addresses": ["10.20.30.41"],
+      "operating_system": "Windows 11 Enterprise",
+      "domain": "lab.example",
+      "asset_type": "workstation",
+      "criticality": "low",
+      "attributes": {"fixture": true, "source_of_truth": "directory_snapshot"}
+    },
+    {
+      "object_guid": "fixture-guid-dc01",
+      "normalized_name": "lab-dc-01",
+      "hostname": "LAB-DC-01",
+      "fqdn": "lab-dc-01.lab.example",
+      "ip_addresses": ["10.20.30.10"],
+      "operating_system": "Windows Server 2022",
+      "domain": "lab.example",
+      "asset_type": "domain_controller",
+      "criticality": "critical",
+      "attributes": {"fixture": true, "source_of_truth": "directory_snapshot"}
+    }
+  ]
+}

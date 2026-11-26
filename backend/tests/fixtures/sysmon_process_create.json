@@ -1,0 +1,18 @@
+{
+  "event_id": "sysmon-process-create-0001",
+  "recorded_at": "2026-11-25T00:00:00Z",
+  "payload": {
+    "provider": "Microsoft-Windows-Sysmon",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "event_id": 1,
+    "computer": "LAB-WIN-02",
+    "event_data": {
+      "ProcessId": 4412,
+      "Image": "C:\\Windows\\System32\\powershell.exe",
+      "CommandLine": "powershell.exe -NoProfile -EncodedCommand example",
+      "User": "LAB\\svc_backup",
+      "ParentImage": "C:\\Windows\\System32\\svchost.exe",
+      "ProcessGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}"
+    }
+  }
+}
