@@ -6,6 +6,61 @@ Identity threat intelligence and AI-assisted security operations platform.
 
 **Status:** Phases 1–12 are implemented and locally verified: backend foundation, frontend console, secure telemetry ingestion, deterministic detection with a narrow Sigma-compatible subset, alerts, replay, coverage, fixture-backed integration readiness with lab authorization, identity/asset inventory, and integration status APIs, plus deterministic identity intelligence, correlation graph, investigation timeline, statistical behavior anomalies, privilege exposure, optional AI investigation, case-scoped incidents with evidence custody and simulation-only response, Phase 10 threat intelligence and detection workbench, Phase 11 optional TOTP MFA and security QA, and Phase 12 private/loopback Compose deployment, container images, CI workflows, and deployment/backup documentation. Live integrations, live threat-intelligence provider calls, live response, OpenSearch indexing, hosted CI execution, public deployment, full Sigma compatibility, an independent security assessment, worker/Celery, and full CI/CD are not claimed.
 
+## UI overview
+
+The frontend provides two clearly separated experiences:
+
+- `/` — public, premium security homepage with animated network visual, platform features, threat intelligence summary, architecture flow, demo statistics, and project footer.
+- `/login` — premium operator sign-in with a security-focused hero and accessible form.
+- `/dashboard` — permission-aware SOC console with collapsible sidebar, breadcrumbs, animated metric cards, audit volume chart, activity timeline, and a demo-mode toggle.
+- `/demo` — synthetic SOC workspace that displays fictional identities, endpoints, events, alerts, detections, risk, investigations, incidents, and telemetry with explicit `DEMO DATA` / `DEMO ENVIRONMENT` labeling.
+
+Screenshots:
+
+- `docs/screenshots/homepage.png` — placeholder for the public homepage capture.
+- `docs/screenshots/dashboard.png` — placeholder for the console overview capture.
+- `docs/screenshots/demo.png` — placeholder for the synthetic demo workspace capture.
+
+### Features
+
+- Dark enterprise SOC design using the `#070B14` canvas, `#0B1220` sidebar, `#101A2B` cards, cyan/blue accents, and status-specific severity colors.
+- Responsive public navigation with mobile dialog, anchor sections, and direct console access.
+- Permission-aware console navigation with collapsible desktop sidebar, breadcrumbs, page transitions, session status, demo toggle, and operator menu.
+- Reusable dashboard components for metrics, severity/risk badges, event tables, activity timelines, threat cards, skeleton loading, empty states, and animated numbers.
+- Reduced-motion support for all decorative network, pulse, flow, and page transitions.
+
+### Local setup and demo mode
+
+Start the backend and frontend as documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), then open `http://localhost:5173`. The public homepage is available without authentication; console routes require an operator session.
+
+Demo mode is off by default. Enable it with either the console header toggle or `VITE_DEMO_MODE=true` in `frontend/.env.local`. The toggle preference is stored in `localStorage` under `kerbsentra.demo-mode`; an environment override always forces demo mode on. Demo data is generated only in the frontend under `frontend/src/data/demoData.ts`, uses fictional `northwind.lab` identities and RFC 5737 addresses, and never calls a backend endpoint.
+
+### UI architecture
+
+- `src/pages/` — route pages for public, login, and console experiences.
+- `src/components/marketing/` — public navbar, footer, architecture flow, and animated network visual.
+- `src/components/dashboard/` — console-specific reusable cards, badges, tables, and timelines.
+- `src/components/common/` — shared demo banner, animated number, skeleton, empty state, and page header.
+- `src/features/demo/` — demo-mode context and localStorage preference.
+- `src/data/demoData.ts` — synthetic datasets with `data_class: 'demo'`.
+
+Technology stack: React 19, TypeScript, React Router 7, TanStack Query, Tailwind CSS 4, Radix UI primitives, React Hook Form, Zod, Recharts, Lucide icons, Vitest, and Playwright. No runtime UI dependency was added for this upgrade.
+
+### UI verification
+
+| Check | Result |
+| --- | --- |
+| `npm run format:check` | All matched files use Prettier code style |
+| `npm run lint` | Clean |
+| `npm run typecheck` | Clean |
+| `npm test` | 32 test files, 80 tests passed |
+| `npm run build` | Vite 8.3.8 build succeeded in 1.39s |
+| `npm audit --audit-level=high` | `found 0 vulnerabilities` |
+| `npm audit --omit=dev --audit-level=high` | `found 0 vulnerabilities` |
+| `npx playwright test` | 24 passed (2.9m), including public homepage, demo workspace, sign-in, console routing, permissions, MFA, and incident flows |
+
+Backend code was not changed for this UI upgrade; backend verification evidence remains in [docs/PHASE_12_REPORT.md](docs/PHASE_12_REPORT.md).
+
 ## What this repository contains
 
 | Path | Purpose |

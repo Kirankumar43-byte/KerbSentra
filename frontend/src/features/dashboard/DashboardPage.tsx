@@ -3,19 +3,25 @@ import { Activity, CalendarClock, CircleAlert, ShieldCheck, Users } from 'lucide
 import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-import { ErrorState, UnavailableState } from '@/components/common/States';
+import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/common/PageHeader';
+import { ErrorState, UnavailableState } from '@/components/common/States';
+import { ActivityTimeline } from '@/components/dashboard/ActivityTimeline';
+import { EventTable } from '@/components/dashboard/EventTable';
+import { MetricCard } from '@/components/dashboard/MetricCard';
+import { ThreatCard } from '@/components/dashboard/ThreatCard';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { SkeletonLoader } from '@/components/common/SkeletonLoader';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  demoAlerts,
+  demoAuditEvents,
+  demoEvents,
+  demoSessions,
+  demoUsers,
+  type DemoSeverity,
+} from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import type { AuditLogView, SessionView, UserAdminView } from '@/types/api';
@@ -23,6 +29,12 @@ import type { AuditLogView, SessionView, UserAdminView } from '@/types/api';
 const emptyUsers: UserAdminView[] = [];
 const emptySessions: SessionView[] = [];
 const emptyAuditEvents: AuditLogView[] = [];
+
+const missingSources = [
+  ['Identity Risk', 'Risk scoring requires identity inventory and evidence data.'],
+  ['Live Lab', 'No live lab is connected; labeled fixture-backed integration is available.'],
+  ['OpenSearch', 'Search and analytics require dedicated infrastructure in a later phase.'],
+] as const;
 
 function errorMessage(error: unknown): string {
   return error instanceof Error && error.message ? error.message : 'The request failed.';
@@ -33,32 +45,41 @@ function formatTimestamp(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 
-const missingSources = [
-  ['Identity Risk', 'Risk scoring requires identity inventory and evidence data.'],
-  ['Live Lab', 'No live lab is connected; labeled fixture-backed integration is available.'],
-  ['OpenSearch', 'Search and analytics require dedicated infrastructure in a later phase.'],
-] as const;
+function severityFromContext(event: AuditLogView): DemoSeverity | undefined {
+  const value = event.context.severity;
+  return value === 'critical' || value === 'high' || value === 'medium' || value === 'low'
+    ? value
+    : undefined;
+}
 
 export function DashboardPage() {
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const usersQuery = useQuery({
     queryKey: ['admin', 'users'],
     queryFn: () => api.users(tokens),
+    enabled: !demoEnabled,
   });
   const sessionsQuery = useQuery({
     queryKey: ['admin', 'sessions'],
     queryFn: () => api.sessions(tokens),
+    enabled: !demoEnabled,
   });
   const auditQuery = useQuery({
     queryKey: ['admin', 'audit', 'overview'],
     queryFn: () => api.audit(tokens, { limit: 100 }),
+    enabled: !demoEnabled,
+    retry: false,
   });
 
-  const errors = [usersQuery.error, sessionsQuery.error, auditQuery.error].filter(Boolean);
-  const isLoading = usersQuery.isPending || sessionsQuery.isPending || auditQuery.isPending;
-  const users = usersQuery.data ?? emptyUsers;
-  const sessions = sessionsQuery.data ?? emptySessions;
-  const auditEvents = auditQuery.data ?? emptyAuditEvents;
+  const errors = demoEnabled
+    ? []
+    : [usersQuery.error, sessionsQuery.error, auditQuery.error].filter(Boolean);
+  const isLoading =
+    !demoEnabled && (usersQuery.isPending || sessionsQuery.isPending || auditQuery.isPending);
+  const users = demoEnabled ? demoUsers : (usersQuery.data ?? emptyUsers);
+  const sessions = demoEnabled ? demoSessions : (sessionsQuery.data ?? emptySessions);
+  const auditEvents = demoEnabled ? demoAuditEvents : (auditQuery.data ?? emptyAuditEvents);
 
   const metrics = useMemo(
     () => ({
@@ -86,6 +107,21 @@ export function DashboardPage() {
     [users],
   );
 
+  const timelineItems = useMemo(
+    () =>
+      auditEvents.slice(0, 6).map((event) => ({
+        id: event.id,
+        title: event.action,
+        detail:
+          (event.actor_user_id
+            ? (actorNames.get(event.actor_user_id) ?? event.actor_user_id)
+            : event.actor_type) + ` · ${formatTimestamp(event.created_at)}`,
+        time: event.source_ip ?? 'No source IP',
+        severity: severityFromContext(event),
+      })),
+    [actorNames, auditEvents],
+  );
+
   const refetchAll = () => {
     void usersQuery.refetch();
     void sessionsQuery.refetch();
@@ -96,11 +132,15 @@ export function DashboardPage() {
     <>
       <PageHeader
         title="Security overview"
-        description="Counts below are derived from operator, session, and audit records returned by the KERBSENTRA API."
+        description={
+          demoEnabled
+            ? 'Synthetic operator, session, alert, and audit records are shown for interface demonstration only.'
+            : 'Counts below are derived from operator, session, and audit records returned by the KERBSENTRA API.'
+        }
         actions={
-          <Badge variant="neutral" className="gap-1.5">
+          <Badge variant={demoEnabled ? 'warning' : 'neutral'} className="gap-1.5">
             <Activity className="h-3.5 w-3.5" />
-            Live data
+            {demoEnabled ? 'Demo data' : 'Live data'}
           </Badge>
         }
       />
@@ -109,125 +149,164 @@ export function DashboardPage() {
         <ErrorState message={errorMessage(errors[0])} onRetry={refetchAll} />
       ) : null}
 
-      <section aria-label="Platform metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { label: 'Operators', value: metrics.operators, icon: Users },
-          { label: 'MFA enabled', value: metrics.mfaEnabled, icon: ShieldCheck },
-          { label: 'Unrevoked sessions', value: metrics.openSessions, icon: CalendarClock },
-          { label: 'Audit events shown', value: metrics.auditEvents, icon: CircleAlert },
-        ].map(({ label, value, icon: Icon }) => (
-          <Card key={label}>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-              <CardDescription>{label}</CardDescription>
-              <Icon className="h-4 w-4 text-accent-400" aria-hidden="true" />
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <Skeleton className="h-9 w-16" />
-              ) : (
-                <p className="text-3xl font-semibold text-slate-100">{value.toLocaleString()}</p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+      <section aria-label="Platform metrics">
+        {isLoading ? (
+          <SkeletonLoader variant="cards" />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              { label: 'Operators', value: metrics.operators, icon: Users, tone: 'cyan' as const },
+              {
+                label: 'MFA enabled',
+                value: metrics.mfaEnabled,
+                icon: ShieldCheck,
+                tone: 'green' as const,
+              },
+              {
+                label: 'Unrevoked sessions',
+                value: metrics.openSessions,
+                icon: CalendarClock,
+                tone: 'blue' as const,
+              },
+              {
+                label: 'Audit events shown',
+                value: metrics.auditEvents,
+                icon: CircleAlert,
+                tone: 'amber' as const,
+              },
+            ].map(({ label, value, icon, tone }) => (
+              <MetricCard
+                key={label}
+                label={label}
+                value={value}
+                icon={icon}
+                tone={tone}
+                animate={demoEnabled}
+                demoLabel={demoEnabled}
+                hint={demoEnabled ? 'Synthetic demonstration value.' : undefined}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Card>
+        <Card className="panel-surface">
           <CardHeader>
             <CardTitle>Audit event volume</CardTitle>
             <CardDescription>
-              Daily counts from the latest audit records returned by the API.
+              {demoEnabled
+                ? 'Daily counts from synthetic audit records.'
+                : 'Daily counts from the latest audit records returned by the API.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="h-72">
             {isLoading ? (
-              <Skeleton className="h-full w-full" />
+              <SkeletonLoader variant="chart" />
             ) : auditTrend.length === 0 ? (
-              <UnavailableState
+              <EmptyState
                 title="No audit events to chart"
-                reason="The chart renders only records returned by GET /api/v1/admin/audit."
+                description="The chart renders only records returned by GET /api/v1/admin/audit."
               />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={auditTrend} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-                  <CartesianGrid stroke="#1b3358" strokeDasharray="3 3" vertical={false} />
+                  <CartesianGrid stroke="#24334b" strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="day" stroke="#64748b" fontSize={11} tickLine={false} />
                   <YAxis stroke="#64748b" fontSize={11} allowDecimals={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      background: '#071127',
-                      border: '1px solid #1b3358',
+                      background: '#070b14',
+                      border: '1px solid #24334b',
                       borderRadius: 8,
                       color: '#e2e8f0',
                     }}
                   />
-                  <Bar dataKey="count" name="Audit events" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" name="Audit events" fill="#22d3ee" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="panel-surface">
           <CardHeader>
             <CardTitle>Recent audit activity</CardTitle>
-            <CardDescription>Most recent records available from the audit API.</CardDescription>
+            <CardDescription>
+              {demoEnabled
+                ? 'Synthetic audit trail for the demonstration workspace.'
+                : 'Most recent records available from the audit API.'}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent>
             {isLoading ? (
-              <div className="space-y-2">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : auditEvents.length === 0 ? (
-              <UnavailableState title="No audit activity" />
+              <SkeletonLoader variant="table" />
+            ) : timelineItems.length === 0 ? (
+              <EmptyState
+                title="No audit activity"
+                description="No records were returned for the current operator and filter set."
+              />
             ) : (
-              <div className="max-h-64 overflow-y-auto rounded-lg border border-ink-700/70">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Action</TableHead>
-                      <TableHead>Actor</TableHead>
-                      <TableHead>When</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {auditEvents.slice(0, 8).map((event: AuditLogView) => (
-                      <TableRow key={event.id}>
-                        <TableCell className="font-medium">{event.action}</TableCell>
-                        <TableCell>
-                          {event.actor_user_id
-                            ? (actorNames.get(event.actor_user_id) ?? event.actor_user_id)
-                            : event.actor_type}
-                        </TableCell>
-                        <TableCell className="text-xs text-slate-400">
-                          {formatTimestamp(event.created_at)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+              <div className="max-h-72 overflow-y-auto pr-1">
+                <ActivityTimeline items={timelineItems} />
               </div>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <section aria-label="Data not yet available">
-        <div className="mb-3 flex items-center gap-2">
-          <h2 className="text-sm font-semibold tracking-wide text-slate-300 uppercase">
-            Not available in this build
-          </h2>
-          <Badge variant="warning">Requires service integration</Badge>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {missingSources.map(([title, reason]) => (
-            <UnavailableState key={title} title={title} reason={reason} />
-          ))}
-        </div>
-      </section>
+      {demoEnabled ? (
+        <section aria-label="Synthetic threat snapshot" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold tracking-wide text-slate-300 uppercase">
+                Synthetic threat snapshot
+              </h2>
+              <p className="pt-1 text-xs text-slate-500">
+                Illustrative alerts and events. No live detection engine output is represented.
+              </p>
+            </div>
+            <Badge variant="warning">Demo data</Badge>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {demoAlerts.map((alert) => (
+              <ThreatCard
+                key={alert.id}
+                title={alert.title}
+                description={`${alert.status} · ${alert.rule}`}
+                severity={alert.severity}
+                tag={alert.mitre.join(' · ')}
+              >
+                Synthetic alert {alert.id}
+              </ThreatCard>
+            ))}
+          </div>
+          <EventTable
+            label="Synthetic security events"
+            rows={demoEvents.map((event) => ({
+              id: event.id,
+              title: event.title,
+              detail: `${event.source} · ${event.eventId} · ${event.endpoint}`,
+              severity: event.severity,
+              time: event.observed_at.slice(11, 16),
+            }))}
+          />
+        </section>
+      ) : (
+        <section aria-label="Data not yet available">
+          <div className="mb-3 flex items-center gap-2">
+            <h2 className="text-sm font-semibold tracking-wide text-slate-300 uppercase">
+              Not available in this build
+            </h2>
+            <Badge variant="warning">Requires service integration</Badge>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {missingSources.map(([title, reason]) => (
+              <UnavailableState key={title} title={title} reason={reason} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

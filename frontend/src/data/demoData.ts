@@ -1,0 +1,515 @@
+import type { AuditLogView, SessionView, UserAdminView } from '@/types/api';
+
+export type DemoSeverity = 'critical' | 'high' | 'medium' | 'low';
+
+interface DemoRecord {
+  id: string;
+  data_class: 'demo';
+  observed_at: string;
+}
+
+export interface DemoIdentity extends DemoRecord {
+  principal: string;
+  domain: string;
+  displayName: string;
+  riskScore: number;
+  riskLevel: DemoSeverity;
+  indicators: string[];
+}
+
+export interface DemoEndpoint extends DemoRecord {
+  hostname: string;
+  os: string;
+  ip: string;
+  health: 'healthy' | 'degraded' | 'offline';
+  lastCheckIn: string;
+}
+
+export interface DemoEvent extends DemoRecord {
+  source: string;
+  eventId: string;
+  title: string;
+  severity: DemoSeverity;
+  identity: string;
+  endpoint: string;
+}
+
+export interface DemoAlert extends DemoRecord {
+  title: string;
+  severity: DemoSeverity;
+  rule: string;
+  mitre: string[];
+  status: 'new' | 'investigating' | 'closed';
+}
+
+export interface DemoDetection extends DemoRecord {
+  ruleId: string;
+  name: string;
+  tactic: string;
+  technique: string;
+  matches: number;
+  confidence: number;
+}
+
+export interface DemoRiskSnapshot extends DemoRecord {
+  principal: string;
+  score: number;
+  level: DemoSeverity;
+  reason: string;
+}
+
+export interface DemoInvestigation extends DemoRecord {
+  title: string;
+  status: 'queued' | 'completed' | 'needs-review';
+  analyst: string;
+  evidenceCount: number;
+}
+
+export interface DemoIncident extends DemoRecord {
+  title: string;
+  severity: DemoSeverity;
+  status: 'open' | 'contained' | 'closed';
+  owner: string;
+}
+
+export interface DemoTelemetry extends DemoRecord {
+  source: string;
+  state: 'connected' | 'fixture' | 'degraded';
+  lagSeconds: number;
+  eventsLastHour: number;
+}
+
+export const demoIdentities: DemoIdentity[] = [
+  {
+    id: 'demo-id-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:18:00Z',
+    principal: 'svc-backup',
+    domain: 'northwind.lab',
+    displayName: 'Backup Service Account',
+    riskScore: 92,
+    riskLevel: 'critical',
+    indicators: ['Privileged group change', 'Unusual logon source'],
+  },
+  {
+    id: 'demo-id-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:14:00Z',
+    principal: 'a.morgan',
+    domain: 'northwind.lab',
+    displayName: 'Avery Morgan',
+    riskScore: 74,
+    riskLevel: 'high',
+    indicators: ['Rare workstation', 'After-hours activity'],
+  },
+  {
+    id: 'demo-id-003',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:02:00Z',
+    principal: 'j.patel',
+    domain: 'northwind.lab',
+    displayName: 'Jordan Patel',
+    riskScore: 41,
+    riskLevel: 'medium',
+    indicators: ['New device correlation'],
+  },
+  {
+    id: 'demo-id-004',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:48:00Z',
+    principal: 'lab-admin',
+    domain: 'northwind.lab',
+    displayName: 'Lab Administrator',
+    riskScore: 18,
+    riskLevel: 'low',
+    indicators: ['Baseline activity'],
+  },
+];
+
+export const demoEndpoints: DemoEndpoint[] = [
+  {
+    id: 'demo-asset-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:20:00Z',
+    hostname: 'NWD-WKS-014',
+    os: 'Windows 11 23H2',
+    ip: '192.0.2.14',
+    health: 'degraded',
+    lastCheckIn: '2026-11-26T12:19:00Z',
+  },
+  {
+    id: 'demo-asset-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:19:00Z',
+    hostname: 'NWD-DC-01',
+    os: 'Windows Server 2022',
+    ip: '192.0.2.10',
+    health: 'healthy',
+    lastCheckIn: '2026-11-26T12:18:00Z',
+  },
+  {
+    id: 'demo-asset-003',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:16:00Z',
+    hostname: 'NWD-WKS-031',
+    os: 'Windows 10 22H2',
+    ip: '198.51.100.31',
+    health: 'offline',
+    lastCheckIn: '2026-11-25T18:41:00Z',
+  },
+];
+
+export const demoEvents: DemoEvent[] = [
+  {
+    id: 'demo-event-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:22:00Z',
+    source: 'Windows Security',
+    eventId: '4732',
+    title: 'Member added to privileged local group',
+    severity: 'high',
+    identity: 'svc-backup@northwind.lab',
+    endpoint: 'NWD-WKS-014',
+  },
+  {
+    id: 'demo-event-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:11:00Z',
+    source: 'Sysmon',
+    eventId: '1',
+    title: 'Suspicious command shell child process',
+    severity: 'medium',
+    identity: 'a.morgan@northwind.lab',
+    endpoint: 'NWD-WKS-014',
+  },
+  {
+    id: 'demo-event-003',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:57:00Z',
+    source: 'Wazuh Fixture',
+    eventId: '4625',
+    title: 'Repeated failed logon attempts',
+    severity: 'medium',
+    identity: 'unknown@northwind.lab',
+    endpoint: 'NWD-DC-01',
+  },
+];
+
+export const demoAlerts: DemoAlert[] = [
+  {
+    id: 'demo-alert-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:23:00Z',
+    title: 'Privileged group modification by service account',
+    severity: 'critical',
+    rule: 'KS-WIN-4732-PRIVGROUP',
+    mitre: ['T1098', 'T1078'],
+    status: 'investigating',
+  },
+  {
+    id: 'demo-alert-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:12:00Z',
+    title: 'Command shell spawned by office application',
+    severity: 'high',
+    rule: 'KS-SYSMON-001-PROC',
+    mitre: ['T1059.003'],
+    status: 'new',
+  },
+  {
+    id: 'demo-alert-003',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:58:00Z',
+    title: 'Password spray pattern from fixture telemetry',
+    severity: 'medium',
+    rule: 'KS-WIN-4625-SPRAY',
+    mitre: ['T1110.003'],
+    status: 'new',
+  },
+];
+
+export const demoDetections: DemoDetection[] = [
+  {
+    id: 'demo-detection-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:00:00Z',
+    ruleId: 'KS-WIN-4732-PRIVGROUP',
+    name: 'Privileged group modification',
+    tactic: 'Persistence',
+    technique: 'T1098',
+    matches: 14,
+    confidence: 94,
+  },
+  {
+    id: 'demo-detection-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:40:00Z',
+    ruleId: 'KS-SYSMON-001-PROC',
+    name: 'Suspicious child process',
+    tactic: 'Execution',
+    technique: 'T1059.003',
+    matches: 27,
+    confidence: 81,
+  },
+];
+
+export const demoRiskSnapshots: DemoRiskSnapshot[] = [
+  {
+    id: 'demo-risk-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:18:00Z',
+    principal: 'svc-backup@northwind.lab',
+    score: 92,
+    level: 'critical',
+    reason: 'Privileged change combined with rare source host',
+  },
+  {
+    id: 'demo-risk-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:02:00Z',
+    principal: 'a.morgan@northwind.lab',
+    score: 74,
+    level: 'high',
+    reason: 'Rare workstation and after-hours activity',
+  },
+];
+
+export const demoInvestigations: DemoInvestigation[] = [
+  {
+    id: 'demo-inv-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:24:00Z',
+    title: 'Service account privilege escalation path',
+    status: 'needs-review',
+    analyst: 'R. Okafor',
+    evidenceCount: 9,
+  },
+  {
+    id: 'demo-inv-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:05:00Z',
+    title: 'Workstation command execution review',
+    status: 'completed',
+    analyst: 'M. Chen',
+    evidenceCount: 5,
+  },
+];
+
+export const demoIncidents: DemoIncident[] = [
+  {
+    id: 'demo-incident-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:25:00Z',
+    title: 'Suspicious privileged activity',
+    severity: 'high',
+    status: 'open',
+    owner: 'SOC Lab',
+  },
+];
+
+export const demoTelemetry: DemoTelemetry[] = [
+  {
+    id: 'demo-telemetry-001',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:26:00Z',
+    source: 'Windows Security',
+    state: 'fixture',
+    lagSeconds: 42,
+    eventsLastHour: 318,
+  },
+  {
+    id: 'demo-telemetry-002',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:26:00Z',
+    source: 'Sysmon',
+    state: 'connected',
+    lagSeconds: 18,
+    eventsLastHour: 906,
+  },
+  {
+    id: 'demo-telemetry-003',
+    data_class: 'demo',
+    observed_at: '2026-11-26T12:26:00Z',
+    source: 'Threat intelligence',
+    state: 'degraded',
+    lagSeconds: 0,
+    eventsLastHour: 0,
+  },
+];
+
+export const demoUsers: UserAdminView[] = [
+  {
+    id: 'demo-user-001',
+    email: 'a.morgan@northwind.lab',
+    display_name: 'Avery Morgan',
+    mfa_enabled: true,
+    mfa_required: true,
+    disabled_at: null,
+    created_at: '2026-11-20T09:00:00Z',
+    updated_at: '2026-11-26T12:00:00Z',
+    roles: ['Analyst'],
+  },
+  {
+    id: 'demo-user-002',
+    email: 'r.okafor@northwind.lab',
+    display_name: 'Rita Okafor',
+    mfa_enabled: true,
+    mfa_required: true,
+    disabled_at: null,
+    created_at: '2026-11-18T09:00:00Z',
+    updated_at: '2026-11-25T16:00:00Z',
+    roles: ['Investigator'],
+  },
+  {
+    id: 'demo-user-003',
+    email: 'svc-backup@northwind.lab',
+    display_name: 'Backup Service',
+    mfa_enabled: false,
+    mfa_required: false,
+    disabled_at: null,
+    created_at: '2026-11-01T09:00:00Z',
+    updated_at: '2026-11-24T11:00:00Z',
+    roles: ['Service'],
+  },
+  {
+    id: 'demo-user-004',
+    email: 'm.chen@northwind.lab',
+    display_name: 'Ming Chen',
+    mfa_enabled: true,
+    mfa_required: true,
+    disabled_at: '2026-11-22T10:00:00Z',
+    created_at: '2026-11-17T09:00:00Z',
+    updated_at: '2026-11-22T10:00:00Z',
+    roles: ['Analyst'],
+  },
+];
+
+export const demoSessions: SessionView[] = [
+  {
+    id: 'demo-session-001',
+    user_id: 'demo-user-001',
+    family_id: 'demo-family-001',
+    ip_address: '192.0.2.44',
+    user_agent: 'KerbSentra Console / Demo',
+    created_at: '2026-11-26T11:50:00Z',
+    expires_at: '2026-11-27T11:50:00Z',
+    revoked_at: null,
+    reuse_detected_at: null,
+    last_used_at: '2026-11-26T12:20:00Z',
+  },
+  {
+    id: 'demo-session-002',
+    user_id: 'demo-user-002',
+    family_id: 'demo-family-002',
+    ip_address: '198.51.100.22',
+    user_agent: 'KerbSentra Console / Demo',
+    created_at: '2026-11-26T10:15:00Z',
+    expires_at: '2026-11-27T10:15:00Z',
+    revoked_at: null,
+    reuse_detected_at: null,
+    last_used_at: '2026-11-26T12:10:00Z',
+  },
+  {
+    id: 'demo-session-003',
+    user_id: 'demo-user-003',
+    family_id: 'demo-family-003',
+    ip_address: '203.0.113.9',
+    user_agent: 'Collector / Demo',
+    created_at: '2026-11-25T21:00:00Z',
+    expires_at: '2026-11-26T21:00:00Z',
+    revoked_at: '2026-11-26T08:00:00Z',
+    reuse_detected_at: null,
+    last_used_at: '2026-11-26T07:55:00Z',
+  },
+];
+
+export const demoAuditEvents: AuditLogView[] = [
+  {
+    id: 'demo-audit-001',
+    actor_user_id: 'demo-user-001',
+    actor_type: 'user',
+    action: 'alert.status_changed',
+    target_type: 'alert',
+    target_id: 'demo-alert-001',
+    source_ip: '192.0.2.44',
+    request_id: 'demo-req-001',
+    context: { data_class: 'demo', severity: 'critical' },
+    created_at: '2026-11-26T12:23:00Z',
+  },
+  {
+    id: 'demo-audit-002',
+    actor_user_id: 'demo-user-002',
+    actor_type: 'user',
+    action: 'investigation.created',
+    target_type: 'investigation',
+    target_id: 'demo-inv-001',
+    source_ip: '198.51.100.22',
+    request_id: 'demo-req-002',
+    context: { data_class: 'demo' },
+    created_at: '2026-11-26T12:24:00Z',
+  },
+  {
+    id: 'demo-audit-003',
+    actor_user_id: null,
+    actor_type: 'system',
+    action: 'detection.rule_matched',
+    target_type: 'alert',
+    target_id: 'demo-alert-002',
+    source_ip: null,
+    request_id: 'demo-req-003',
+    context: { data_class: 'demo', rule: 'KS-SYSMON-001-PROC' },
+    created_at: '2026-11-26T12:12:00Z',
+  },
+  {
+    id: 'demo-audit-004',
+    actor_user_id: 'demo-user-001',
+    actor_type: 'user',
+    action: 'session.created',
+    target_type: 'session',
+    target_id: 'demo-session-001',
+    source_ip: '192.0.2.44',
+    request_id: 'demo-req-004',
+    context: { data_class: 'demo' },
+    created_at: '2026-11-26T11:50:00Z',
+  },
+  {
+    id: 'demo-audit-005',
+    actor_user_id: null,
+    actor_type: 'system',
+    action: 'integration.fixture_ingested',
+    target_type: 'fixture',
+    target_id: 'wazuh-alerts',
+    source_ip: null,
+    request_id: 'demo-req-005',
+    context: { data_class: 'demo' },
+    created_at: '2026-11-25T18:40:00Z',
+  },
+  {
+    id: 'demo-audit-006',
+    actor_user_id: 'demo-user-002',
+    actor_type: 'user',
+    action: 'incident.created',
+    target_type: 'incident',
+    target_id: 'demo-incident-001',
+    source_ip: '198.51.100.22',
+    request_id: 'demo-req-006',
+    context: { data_class: 'demo' },
+    created_at: '2026-11-25T15:30:00Z',
+  },
+];
+
+interface DemoStatistic {
+  label: string;
+  value: number;
+  suffix?: string;
+  tone: 'cyan' | 'blue' | 'amber' | 'green';
+}
+
+export const demoStatistics: DemoStatistic[] = [
+  { label: 'Security Events Monitored', value: 18420, tone: 'cyan' },
+  { label: 'Detection Rules', value: 31, tone: 'blue' },
+  { label: 'Investigations', value: 128, tone: 'cyan' },
+  { label: 'Identity Assets', value: 486, tone: 'blue' },
+  { label: 'Risky Accounts', value: 12, tone: 'amber' },
+  { label: 'Threat Coverage', value: 78, suffix: '%', tone: 'green' },
+];

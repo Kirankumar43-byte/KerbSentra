@@ -1,18 +1,28 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink-950: #040914;
-  --color-ink-900: #071127;
-  --color-ink-850: #0a1831;
-  --color-ink-800: #10213d;
-  --color-ink-700: #1b3358;
-  --color-accent-300: #7dd3fc;
-  --color-accent-400: #38bdf8;
-  --color-accent-500: #0ea5e9;
-  --color-accent-600: #0284c7;
-  --color-severity-critical: #f87171;
+  --color-ink-950: #070b14;
+  --color-ink-900: #0b1220;
+  --color-ink-850: #101a2b;
+  --color-ink-800: #142035;
+  --color-ink-700: #24334b;
+  --color-ink-600: #33455f;
+  --color-accent-300: #67e8f9;
+  --color-accent-400: #22d3ee;
+  --color-accent-500: #3b82f6;
+  --color-accent-600: #2563eb;
+  --color-canvas: #070b14;
+  --color-sidebar: #0b1220;
+  --color-panel: #101a2b;
+  --color-surface: #142035;
+  --color-brand-cyan: #22d3ee;
+  --color-brand-blue: #3b82f6;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-critical: #ef4444;
+  --color-severity-critical: #ef4444;
   --color-severity-high: #fb923c;
-  --color-severity-medium: #fbbf24;
+  --color-severity-medium: #f59e0b;
   --color-severity-low: #34d399;
   --font-sans:
     'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
@@ -20,6 +30,10 @@
 
 :root {
   color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -31,23 +45,154 @@ body,
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 15% 0%, rgb(14 165 233 / 12%), transparent 32rem),
-    linear-gradient(180deg, var(--color-ink-950), var(--color-ink-900));
+    radial-gradient(circle at 12% -10%, rgb(34 211 238 / 12%), transparent 34rem),
+    radial-gradient(circle at 88% 8%, rgb(59 130 246 / 10%), transparent 30rem),
+    linear-gradient(180deg, var(--color-canvas), #060a12);
   color: #e2e8f0;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 * {
-  scrollbar-color: #1b3358 transparent;
+  scrollbar-color: #24334b transparent;
 }
 
 ::selection {
-  background: rgb(14 165 233 / 35%);
+  background: rgb(34 211 238 / 32%);
   color: #f8fafc;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent-400);
   outline-offset: 2px;
+}
+
+.panel-surface {
+  background: linear-gradient(145deg, rgb(20 32 53 / 92%), rgb(16 26 43 / 92%)), var(--color-panel);
+  border: 1px solid rgb(36 51 75 / 85%);
+  box-shadow:
+    0 20px 60px rgb(2 8 23 / 42%),
+    inset 0 1px 0 rgb(148 163 184 / 5%);
+}
+
+.panel-hover {
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.panel-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgb(34 211 238 / 38%);
+  box-shadow:
+    0 24px 70px rgb(2 8 23 / 52%),
+    0 0 0 1px rgb(34 211 238 / 8%);
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(rgb(36 51 75 / 30%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(36 51 75 / 30%) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 40%, black, transparent 72%);
+}
+
+.hero-glow {
+  background:
+    radial-gradient(circle at 30% 35%, rgb(34 211 238 / 20%), transparent 28%),
+    radial-gradient(circle at 72% 62%, rgb(59 130 246 / 18%), transparent 30%);
+  filter: blur(12px);
+}
+
+.network-link {
+  stroke-dasharray: 5 7;
+  animation: network-flow 14s linear infinite;
+}
+
+.network-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-float 7s ease-in-out infinite;
+}
+
+.pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-ring 3.4s ease-out infinite;
+}
+
+.architecture-line {
+  background: linear-gradient(90deg, transparent, rgb(34 211 238 / 75%), transparent);
+  background-size: 200% 100%;
+  animation: line-flow 4s linear infinite;
+}
+
+.page-enter {
+  animation: page-enter 260ms ease-out;
+}
+
+.metric-value {
+  background: linear-gradient(180deg, #f8fafc, #a5f3fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes network-flow {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes node-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes line-flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

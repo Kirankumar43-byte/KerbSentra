@@ -105,7 +105,7 @@ test('redirects unauthenticated users to sign-in', async ({ page }) => {
 
 test('restores a seeded session and signs out', async ({ seedSession, page }) => {
   await seedSession();
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Operator menu' }).click();
@@ -116,7 +116,7 @@ test('restores a seeded session and signs out', async ({ seedSession, page }) =>
 
 test('filters navigation to the permissions returned by the API', async ({ seedSession, page }) => {
   await seedSession(['rules.read']);
-  await page.goto('/');
+  await page.goto('/dashboard');
 
   const nav = page.getByRole('navigation', { name: 'Primary navigation' });
   await expect(nav.getByRole('link', { name: 'Detection Rules' })).toBeVisible();
@@ -144,7 +144,7 @@ test('moves from event review to telemetry health and missing telemetry', async 
   page,
 }) => {
   await seedSession();
-  await page.goto('/');
+  await page.goto('/dashboard');
 
   await page.getByRole('link', { name: 'Live Events' }).click();
   await expect(page).toHaveURL(/\/live-events$/);
@@ -161,7 +161,7 @@ test('moves from rules to alerts, coverage, and the detection workbench', async 
   page,
 }) => {
   await seedSession();
-  await page.goto('/');
+  await page.goto('/dashboard');
 
   await page.getByRole('link', { name: 'Detection Rules' }).click();
   await expect(page).toHaveURL(/\/detection-rules$/);
@@ -214,7 +214,7 @@ test('denies AI investigation access without ai.read', async ({ seedSession, pag
 
 test('reviews identity risk, correlations, and timeline views', async ({ seedSession, page }) => {
   await seedSession();
-  await page.goto('/');
+  await page.goto('/dashboard');
 
   await page.goto('/identity-risk');
   await expect(page).toHaveURL(/\/identity-risk$/);

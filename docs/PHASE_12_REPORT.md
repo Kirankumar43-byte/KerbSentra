@@ -176,3 +176,20 @@ The branch still has no commits, so git shows all repository files as untracked.
 ## No commit/CI statement
 
 All application results are local. GitHub Actions workflows were authored and the commands were reproduced locally, but hosted CI was not run. The verification above was completed before the initial GitHub backup commit and push, which are recorded in the final localhost/push report. No public deployment, production cutover, Phase 13 work, worker, OpenSearch implementation, or committed secret was made. Disposable Compose containers, networks, and volumes from the smoke test were removed; the pre-existing local Phase 2–11 PostgreSQL container was left untouched.
+
+## Post-push UI/UX upgrade verification
+
+A frontend-only UI/UX upgrade was added after the initial Phase 12 push. It introduced the public homepage at `/`, premium sign-in at `/login`, console at `/dashboard`, a synthetic workspace at `/demo`, the reusable SOC component library, and the explicit frontend-only demo mode. No backend code, migration, RBAC rule, detection/risk/correlation logic, auth flow, live integration, or runtime dependency was changed.
+
+| Check | Result |
+| --- | --- |
+| `npm run format:check` | Pass; all matched files use Prettier code style |
+| `npm run lint` | Clean |
+| `npm run typecheck` | Clean |
+| `npm test` | 32 test files, 80 tests passed in 21.44s |
+| `npm run build` | Vite 8.3.8 build succeeded in 1.39s |
+| `npm audit --audit-level=high` | `found 0 vulnerabilities` |
+| `npm audit --omit=dev --audit-level=high` | `found 0 vulnerabilities` |
+| `npx playwright test` | 24 passed in 2.9m |
+
+Browser verification covered the exact hero copy, public navigation anchors, `/demo` demo labeling and synthetic tables, sign-in form accessibility, unauthenticated console redirect, seeded-session console navigation, permission-filtered links, MFA flows, incident evidence workflow, and all pre-existing Phase 11 UI checks. Two initial E2E assertion issues were corrected: the password field locator is now role-scoped to avoid the show/hide button, and the synthetic event table now has an explicit accessible label. No application behavior was changed to satisfy either assertion.

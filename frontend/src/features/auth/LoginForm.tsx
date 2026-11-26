@@ -36,7 +36,7 @@ export function LoginForm() {
   const { errors, isSubmitting } = form.formState;
 
   const redirectTo = () => {
-    const destination = (location.state as { from?: string } | null)?.from ?? '/';
+    const destination = (location.state as { from?: string } | null)?.from ?? '/dashboard';
     void navigate(destination, { replace: true });
   };
 

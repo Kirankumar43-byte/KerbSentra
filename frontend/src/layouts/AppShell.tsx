@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { LogOut, Menu, UserRound } from 'lucide-react';
+import { FlaskConical, LogOut, Menu, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Badge } from '@/components/ui/badge';
@@ -21,11 +21,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
 
 const pageTitles: Record<string, string> = {
-  '/': 'Overview',
+  '/dashboard': 'Security Overview',
   '/live-events': 'Live Events',
   '/telemetry-health': 'Telemetry Health',
   '/integrations': 'Integrations',
@@ -84,7 +86,9 @@ export function AppShell() {
   const user = auth.user;
   const location = useLocation();
   const navigate = useNavigate();
+  const demo = useDemoMode();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const title = pageTitleFor(location.pathname);
   const sessionQuery = useQuery({
     queryKey: ['auth', 'session-status'],
@@ -110,9 +114,16 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+    <div
+      className={cn(
+        'min-h-screen bg-canvas lg:grid',
+        sidebarCollapsed
+          ? 'lg:grid-cols-[76px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[264px_minmax(0,1fr)]',
+      )}
+    >
       <aside className="sticky top-0 hidden h-screen lg:block">
-        <Sidebar />
+        <Sidebar collapsed={sidebarCollapsed} />
       </aside>
 
       <Dialog open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
@@ -131,7 +142,7 @@ export function AppShell() {
       </Dialog>
 
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-ink-700/70 bg-ink-950/85 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-ink-700/70 bg-canvas/90 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               type="button"
@@ -143,20 +154,64 @@ export function AppShell() {
             >
               <Menu className="h-5 w-5" />
             </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="hidden lg:inline-flex"
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-5 w-5" />
+              ) : (
+                <PanelLeftClose className="h-5 w-5" />
+              )}
+            </Button>
             <div className="min-w-0">
-              <p className="text-xs tracking-wide text-slate-500 uppercase">KERBSENTRA</p>
+              <nav aria-label="Breadcrumb" className="mb-1 hidden sm:block">
+                <ol className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                  <li>
+                    <Link to="/dashboard" className="hover:text-brand-cyan">
+                      Console
+                    </Link>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="text-slate-400">
+                    {title}
+                  </li>
+                </ol>
+              </nav>
               <h1 className="truncate text-base font-semibold text-slate-100">{title}</h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Badge variant={sessionVariant} className="hidden sm:inline-flex">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link to="/">Public Site</Link>
+            </Button>
+            <Badge variant={sessionVariant} className="hidden md:inline-flex">
               {sessionLabel}
             </Badge>
+            <Button
+              type="button"
+              variant={demo.enabled ? 'secondary' : 'outline'}
+              size="sm"
+              aria-pressed={demo.enabled}
+              title="Toggle synthetic demonstration data"
+              onClick={() => demo.setEnabled(!demo.enabled)}
+              className={cn(
+                'gap-2',
+                demo.enabled && 'border-amber-500/40 bg-amber-500/15 text-amber-100',
+              )}
+            >
+              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{demo.enabled ? 'Demo on' : 'Demo mode'}</span>
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button type="button" variant="outline" size="sm" aria-label="Operator menu">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-accent-500/15 text-[10px] font-bold text-accent-300">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-cyan/15 text-[10px] font-bold text-brand-cyan">
                     {initials(user?.email ?? 'operator')}
                   </span>
                   <span className="hidden max-w-40 truncate sm:inline">{user?.display_name}</span>
@@ -194,7 +249,11 @@ export function AppShell() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-7xl space-y-6" data-testid="app-content">
+          <div
+            key={location.pathname}
+            className="page-enter mx-auto w-full max-w-7xl space-y-6"
+            data-testid="app-content"
+          >
             <Outlet />
           </div>
         </main>

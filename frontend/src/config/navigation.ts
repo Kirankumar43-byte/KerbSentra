@@ -31,7 +31,7 @@ export interface NavigationItem {
 }
 
 export const navigationItems: NavigationItem[] = [
-  { label: 'Overview', to: '/', icon: Gauge, permission: 'users.read', end: true },
+  { label: 'Overview', to: '/dashboard', icon: Gauge, permission: 'users.read', end: true },
   { label: 'Live Events', to: '/live-events', icon: Radio, permission: 'events.read' },
   {
     label: 'Telemetry Health',
