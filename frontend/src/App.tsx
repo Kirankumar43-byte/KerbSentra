@@ -9,6 +9,7 @@ import { RequireAuth } from '@/features/auth/RequireAuth';
 import { RequirePermission } from '@/features/auth/RequirePermission';
 import { useDemoMode } from '@/features/demo/demoModeContext';
 import { DemoModeProvider } from '@/features/demo/DemoModeProvider';
+import { ThemeModeProvider } from '@/features/theme/ThemeModeProvider';
 import { useAuth } from '@/hooks/useAuth';
 
 const queryClient = new QueryClient({
@@ -195,83 +196,85 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <DemoModeProvider>
-            <Suspense fallback={<LoadingScreen label="Loading console" />}>
-              <GlobalDemoBanner />
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/demo" element={<DemoPage />} />
-                <Route path="/login" element={<LoginRoute />} />
-                <Route element={<RequireAuth />}>
-                  <Route element={<AppShell />}>
-                    <Route element={<RequirePermission permissions={['users.read']} />}>
-                      <Route path="dashboard" element={<DashboardPage />} />
-                      <Route path="administration" element={<AdministrationPage />} />
+          <ThemeModeProvider>
+            <DemoModeProvider>
+              <Suspense fallback={<LoadingScreen label="Loading console" />}>
+                <GlobalDemoBanner />
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/demo" element={<DemoPage />} />
+                  <Route path="/login" element={<LoginRoute />} />
+                  <Route element={<RequireAuth />}>
+                    <Route element={<AppShell />}>
+                      <Route element={<RequirePermission permissions={['users.read']} />}>
+                        <Route path="dashboard" element={<DashboardPage />} />
+                        <Route path="administration" element={<AdministrationPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['events.read']} />}>
+                        <Route path="live-events" element={<LiveEventsPage />} />
+                        <Route path="attack-timeline" element={<AttackTimelinePage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['telemetry.read']} />}>
+                        <Route path="telemetry-health" element={<TelemetryHealthPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['integrations.read']} />}>
+                        <Route path="integrations" element={<IntegrationsPage />} />
+                        <Route path="directory-sync" element={<DirectorySyncPage />} />
+                        <Route path="lab-authorization" element={<LabAuthorizationPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['identities.read']} />}>
+                        <Route path="identities" element={<IdentityInventoryPage />} />
+                        <Route path="identity-risk" element={<IdentityRiskOverviewPage />} />
+                        <Route
+                          path="identities/:identityId/risk"
+                          element={<IdentityRiskProfilePage />}
+                        />
+                        <Route
+                          path="identities/:identityId/investigation"
+                          element={<IdentityInvestigationPage />}
+                        />
+                        <Route
+                          path="privileged-identity-exposure"
+                          element={<PrivilegedIdentityExposurePage />}
+                        />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['assets.read']} />}>
+                        <Route path="assets" element={<AssetInventoryPage />} />
+                        <Route path="windows-endpoints" element={<WindowsEndpointsPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['rules.read']} />}>
+                        <Route path="detection-rules" element={<DetectionRulesPage />} />
+                        <Route path="coverage" element={<CoveragePage />} />
+                        <Route path="detection-workbench" element={<DetectionWorkbenchPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['alerts.read']} />}>
+                        <Route path="alerts" element={<AlertsPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['incidents.read']} />}>
+                        <Route path="incidents" element={<IncidentsPage />} />
+                        <Route path="incidents/:incidentId" element={<IncidentDetailPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['response.read']} />}>
+                        <Route path="response" element={<ResponsePage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['intel.read']} />}>
+                        <Route path="threat-intel" element={<ThreatIntelPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['graph.read']} />}>
+                        <Route path="correlation-graph" element={<CorrelationGraphPage />} />
+                      </Route>
+                      <Route element={<RequirePermission permissions={['ai.read']} />}>
+                        <Route path="ai-investigations" element={<AIInvestigationPage />} />
+                      </Route>
+                      <Route path="system-health" element={<SystemHealthPage />} />
+                      <Route path="profile" element={<ProfilePage />} />
                     </Route>
-                    <Route element={<RequirePermission permissions={['events.read']} />}>
-                      <Route path="live-events" element={<LiveEventsPage />} />
-                      <Route path="attack-timeline" element={<AttackTimelinePage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['telemetry.read']} />}>
-                      <Route path="telemetry-health" element={<TelemetryHealthPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['integrations.read']} />}>
-                      <Route path="integrations" element={<IntegrationsPage />} />
-                      <Route path="directory-sync" element={<DirectorySyncPage />} />
-                      <Route path="lab-authorization" element={<LabAuthorizationPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['identities.read']} />}>
-                      <Route path="identities" element={<IdentityInventoryPage />} />
-                      <Route path="identity-risk" element={<IdentityRiskOverviewPage />} />
-                      <Route
-                        path="identities/:identityId/risk"
-                        element={<IdentityRiskProfilePage />}
-                      />
-                      <Route
-                        path="identities/:identityId/investigation"
-                        element={<IdentityInvestigationPage />}
-                      />
-                      <Route
-                        path="privileged-identity-exposure"
-                        element={<PrivilegedIdentityExposurePage />}
-                      />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['assets.read']} />}>
-                      <Route path="assets" element={<AssetInventoryPage />} />
-                      <Route path="windows-endpoints" element={<WindowsEndpointsPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['rules.read']} />}>
-                      <Route path="detection-rules" element={<DetectionRulesPage />} />
-                      <Route path="coverage" element={<CoveragePage />} />
-                      <Route path="detection-workbench" element={<DetectionWorkbenchPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['alerts.read']} />}>
-                      <Route path="alerts" element={<AlertsPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['incidents.read']} />}>
-                      <Route path="incidents" element={<IncidentsPage />} />
-                      <Route path="incidents/:incidentId" element={<IncidentDetailPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['response.read']} />}>
-                      <Route path="response" element={<ResponsePage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['intel.read']} />}>
-                      <Route path="threat-intel" element={<ThreatIntelPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['graph.read']} />}>
-                      <Route path="correlation-graph" element={<CorrelationGraphPage />} />
-                    </Route>
-                    <Route element={<RequirePermission permissions={['ai.read']} />}>
-                      <Route path="ai-investigations" element={<AIInvestigationPage />} />
-                    </Route>
-                    <Route path="system-health" element={<SystemHealthPage />} />
-                    <Route path="profile" element={<ProfilePage />} />
                   </Route>
-                </Route>
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </DemoModeProvider>
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </Suspense>
+            </DemoModeProvider>
+          </ThemeModeProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

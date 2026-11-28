@@ -23,6 +23,24 @@ test('renders the public homepage with console access and platform sections', as
   await expect(page.getByText('Demo data · fictional values')).toBeVisible();
 });
 
+test('switches between dark and light SOC themes and persists the choice', async ({ page }) => {
+  await page.goto('/');
+
+  const toggle = page.getByRole('button', { name: 'Switch to light theme' });
+  await expect(toggle).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
 test('renders the synthetic demo workspace with explicit demo labeling', async ({ page }) => {
   await page.goto('/demo');
 

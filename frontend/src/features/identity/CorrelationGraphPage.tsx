@@ -261,7 +261,11 @@ export function CorrelationGraphPage() {
                     y1={line.y1}
                     x2={line.x2}
                     y2={line.y2}
-                    stroke={line.edge.basis === 'observed' ? '#34d399' : '#fbbf24'}
+                    stroke={
+                      line.edge.basis === 'observed'
+                        ? 'var(--graph-edge-observed)'
+                        : 'var(--graph-edge-inferred)'
+                    }
                     strokeWidth={line.edge.basis === 'observed' ? 2 : 1.5}
                     strokeDasharray={line.edge.basis === 'inferred' ? '6 4' : undefined}
                     opacity={0.8}
@@ -280,14 +284,14 @@ export function CorrelationGraphPage() {
                         width={nodeWidth}
                         height={nodeHeight}
                         rx={6}
-                        fill="#0f172a"
-                        stroke="#475569"
+                        fill="var(--graph-node-fill)"
+                        stroke="var(--graph-node-stroke)"
                       />
                       <text
                         x={point.x + nodeWidth / 2}
                         y={point.y + nodeHeight / 2 + 4}
                         textAnchor="middle"
-                        fill="#e2e8f0"
+                        fill="var(--graph-node-text)"
                         fontSize={11}
                       >
                         {truncate(node.label)}

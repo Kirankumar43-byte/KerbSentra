@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { BrandMark } from '@/components/brand/BrandMark';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -47,6 +48,7 @@ export function PublicNavbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           <Button asChild variant="ghost" size="sm">
             <Link to="/login">Login</Link>
           </Button>
@@ -89,6 +91,9 @@ export function PublicNavbar() {
             ))}
           </nav>
           <div className="grid gap-2 pt-2">
+            <div className="flex justify-end">
+              <ThemeToggle />
+            </div>
             <Button asChild variant="outline">
               <Link to="/login" onClick={() => setOpen(false)}>
                 Login

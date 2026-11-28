@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
 import { AnimatedNumber } from '@/components/common/AnimatedNumber';
+import { Sparkline } from '@/components/dashboard/Sparkline';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +23,7 @@ interface MetricCardProps {
   hint?: string;
   demoLabel?: boolean;
   animate?: boolean;
+  trend?: number[];
 }
 
 export function MetricCard({
@@ -33,6 +35,7 @@ export function MetricCard({
   hint,
   demoLabel = false,
   animate = true,
+  trend,
 }: MetricCardProps) {
   return (
     <div className="panel-surface panel-hover rounded-xl p-5">
@@ -56,6 +59,11 @@ export function MetricCard({
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       </div>
+      {trend && trend.length > 0 ? (
+        <div className="mt-3">
+          <Sparkline values={trend} tone={tone} label={`${label} trend`} />
+        </div>
+      ) : null}
       {hint ? <p className="mt-3 text-xs text-slate-500">{hint}</p> : null}
       {demoLabel ? (
         <Badge variant="warning" className="mt-4">

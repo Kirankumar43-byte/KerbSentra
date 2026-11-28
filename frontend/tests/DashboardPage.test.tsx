@@ -4,10 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 
-const { usersMock, sessionsMock, auditMock } = vi.hoisted(() => ({
+const { usersMock, sessionsMock, auditMock, healthMock, readyMock } = vi.hoisted(() => ({
   usersMock: vi.fn(),
   sessionsMock: vi.fn(),
   auditMock: vi.fn(),
+  healthMock: vi.fn(),
+  readyMock: vi.fn(),
 }));
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -33,6 +35,8 @@ vi.mock('@/services/api', () => ({
     users: usersMock,
     sessions: sessionsMock,
     audit: auditMock,
+    health: healthMock,
+    ready: readyMock,
   },
 }));
 
@@ -52,12 +56,16 @@ describe('DashboardPage', () => {
     usersMock.mockReset();
     sessionsMock.mockReset();
     auditMock.mockReset();
+    healthMock.mockReset();
+    readyMock.mockReset();
   });
 
   it('shows an API error without inventing metrics', async () => {
     usersMock.mockRejectedValue(new Error('users.read permission denied'));
     sessionsMock.mockResolvedValue([]);
     auditMock.mockResolvedValue([]);
+    healthMock.mockResolvedValue({ status: 'ok', service: 'kerbsentra', version: 'test' });
+    readyMock.mockResolvedValue({ status: 'ready', checks: {} });
 
     renderDashboard();
 

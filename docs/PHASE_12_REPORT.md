@@ -193,3 +193,20 @@ A frontend-only UI/UX upgrade was added after the initial Phase 12 push. It intr
 | `npx playwright test` | 24 passed in 2.9m |
 
 Browser verification covered the exact hero copy, public navigation anchors, `/demo` demo labeling and synthetic tables, sign-in form accessibility, unauthenticated console redirect, seeded-session console navigation, permission-filtered links, MFA flows, incident evidence workflow, and all pre-existing Phase 11 UI checks. Two initial E2E assertion issues were corrected: the password field locator is now role-scoped to avoid the show/hide button, and the synthetic event table now has an explicit accessible label. No application behavior was changed to satisfy either assertion.
+
+## Post-push SOC theme and dashboard upgrade verification
+
+A second frontend-only upgrade added persistent dark/light SOC themes, a pre-paint theme bootstrap, theme-aware CSS tokens across public and console routes, global console search, operational notices, session status, real public health/readiness probes, severity-filtered event volume, sparkline trends, a synthetic threat relationship map, and additional clearly labeled demo events and alerts. No backend code, migration, RBAC rule, detection/risk/correlation logic, auth flow, live integration, or runtime dependency was changed.
+
+| Check | Result |
+| --- | --- |
+| `npm run format:check` | Pass; all matched files use Prettier code style |
+| `npm run lint` | Clean |
+| `npm run typecheck` | Clean |
+| `npm test` | 33 test files, 82 tests passed in 24.98s |
+| `npm run build` | Vite 8.3.8 build succeeded in 2.52s |
+| `npm audit --audit-level=high` | `found 0 vulnerabilities` |
+| `npm audit --omit=dev --audit-level=high` | `found 0 vulnerabilities` |
+| `npx playwright test` | 26 passed, including public and console theme persistence |
+
+Browser verification covered the public and console theme switchers, persistence across navigation, dashboard severity filters, health probe presentation without inferred metrics, synthetic threat relationship labeling, demo-mode labeling, and all previous public/sign-in/console/Phase 11 checks. E2E selectors were scoped to headings and the main content region to avoid ambiguous matches after the dashboard gained additional status headings.

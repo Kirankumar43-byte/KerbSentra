@@ -12,7 +12,7 @@ The frontend provides two clearly separated experiences:
 
 - `/` — public, premium security homepage with animated network visual, platform features, threat intelligence summary, architecture flow, demo statistics, and project footer.
 - `/login` — premium operator sign-in with a security-focused hero and accessible form.
-- `/dashboard` — permission-aware SOC console with collapsible sidebar, breadcrumbs, animated metric cards, audit volume chart, activity timeline, and a demo-mode toggle.
+- `/dashboard` — permission-aware SOC console with collapsible sidebar, global search, operational notices, persistent dark/light SOC themes, animated metric cards, severity-filtered event volume, activity timeline, real health probes, and an explicitly labeled synthetic threat snapshot in demo mode.
 - `/demo` — synthetic SOC workspace that displays fictional identities, endpoints, events, alerts, detections, risk, investigations, incidents, and telemetry with explicit `DEMO DATA` / `DEMO ENVIRONMENT` labeling.
 
 Screenshots:
@@ -23,24 +23,26 @@ Screenshots:
 
 ### Features
 
-- Dark enterprise SOC design using the `#070B14` canvas, `#0B1220` sidebar, `#101A2B` cards, cyan/blue accents, and status-specific severity colors.
-- Responsive public navigation with mobile dialog, anchor sections, and direct console access.
-- Permission-aware console navigation with collapsible desktop sidebar, breadcrumbs, page transitions, session status, demo toggle, and operator menu.
-- Reusable dashboard components for metrics, severity/risk badges, event tables, activity timelines, threat cards, skeleton loading, empty states, and animated numbers.
-- Reduced-motion support for all decorative network, pulse, flow, and page transitions.
+- Persistent dark/light SOC themes with a header switcher, theme-aware CSS tokens, `#070B14` dark canvas, `#0B1220` dark sidebar, `#101A2B` dark cards, light SOC contrast palette, cyan/blue accents, and status-specific severity colors.
+- Responsive public navigation with mobile dialog, anchor sections, direct console access, and the same persisted theme switcher.
+- Permission-aware console navigation with collapsible desktop sidebar, command search (`Ctrl/Cmd+K`), operational notices, breadcrumbs, page transitions, session status, demo toggle, and operator menu.
+- Reusable dashboard components for metrics, sparklines, severity filters, event tables, activity timelines, threat cards, relationship maps, system health probes, skeleton loading, empty states, and animated numbers.
+- Reduced-motion support for all decorative network, pulse, flow, and page transitions; theme selection is applied before first paint to avoid a flash.
 
 ### Local setup and demo mode
 
 Start the backend and frontend as documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), then open `http://localhost:5173`. The public homepage is available without authentication; console routes require an operator session.
 
-Demo mode is off by default. Enable it with either the console header toggle or `VITE_DEMO_MODE=true` in `frontend/.env.local`. The toggle preference is stored in `localStorage` under `kerbsentra.demo-mode`; an environment override always forces demo mode on. Demo data is generated only in the frontend under `frontend/src/data/demoData.ts`, uses fictional `northwind.lab` identities and RFC 5737 addresses, and never calls a backend endpoint.
+Demo mode is off by default. Enable it with either the console header toggle or `VITE_DEMO_MODE=true` in `frontend/.env.local`. The toggle preference is stored in `localStorage` under `kerbsentra.demo-mode`; an environment override always forces demo mode on. Demo data is generated only in the frontend under `frontend/src/data/demoData.ts`, uses fictional `northwind.lab` identities and RFC 5737 addresses, and never calls a backend endpoint. Theme preference is stored separately in `localStorage` under `kerbsentra.theme`, defaults to dark SOC, and applies to both public and console routes.
 
 ### UI architecture
 
 - `src/pages/` — route pages for public, login, and console experiences.
 - `src/components/marketing/` — public navbar, footer, architecture flow, and animated network visual.
 - `src/components/dashboard/` — console-specific reusable cards, badges, tables, and timelines.
-- `src/components/common/` — shared demo banner, animated number, skeleton, empty state, and page header.
+- `src/components/common/` — shared demo banner, animated number, theme switcher, skeleton, empty state, and page header.
+- `src/components/dashboard/` — metric cards, sparklines, severity filters, threat network, system health panel, tables, timelines, and badges.
+- `src/features/theme/` — dark/light SOC theme context and localStorage preference.
 - `src/features/demo/` — demo-mode context and localStorage preference.
 - `src/data/demoData.ts` — synthetic datasets with `data_class: 'demo'`.
 
@@ -53,11 +55,11 @@ Technology stack: React 19, TypeScript, React Router 7, TanStack Query, Tailwind
 | `npm run format:check` | All matched files use Prettier code style |
 | `npm run lint` | Clean |
 | `npm run typecheck` | Clean |
-| `npm test` | 32 test files, 80 tests passed |
-| `npm run build` | Vite 8.3.8 build succeeded in 1.39s |
+| `npm test` | 33 test files, 82 tests passed |
+| `npm run build` | Vite 8.3.8 build succeeded in 2.52s |
 | `npm audit --audit-level=high` | `found 0 vulnerabilities` |
 | `npm audit --omit=dev --audit-level=high` | `found 0 vulnerabilities` |
-| `npx playwright test` | 24 passed (2.9m), including public homepage, demo workspace, sign-in, console routing, permissions, MFA, and incident flows |
+| `npx playwright test` | 26 passed, including public homepage, dark/light theme persistence, demo workspace, sign-in, upgraded console, console routing, permissions, MFA, and incident flows |
 
 Backend code was not changed for this UI upgrade; backend verification evidence remains in [docs/PHASE_12_REPORT.md](docs/PHASE_12_REPORT.md).
 

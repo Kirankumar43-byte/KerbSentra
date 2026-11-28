@@ -2,6 +2,7 @@ import { ArrowLeft, Fingerprint, ScanSearch, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { BrandMark } from '@/components/brand/BrandMark';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoginForm } from '@/features/auth/LoginForm';
 
@@ -54,6 +55,9 @@ export function LoginPage() {
 
       <section className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md space-y-5">
+          <div className="flex justify-end">
+            <ThemeToggle />
+          </div>
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-xs text-slate-500 transition-colors hover:text-brand-cyan"

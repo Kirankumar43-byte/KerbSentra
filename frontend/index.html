@@ -9,6 +9,19 @@
       content="KERBSENTRA identity threat intelligence and security operations console."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('kerbsentra.theme');
+        var theme = savedTheme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', theme === 'light' ? '#f4f7fb' : '#050b18');
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
     <title>KERBSENTRA</title>
   </head>
   <body>

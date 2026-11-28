@@ -4,10 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 
-const { usersMock, sessionsMock, auditMock } = vi.hoisted(() => ({
+const { usersMock, sessionsMock, auditMock, healthMock, readyMock } = vi.hoisted(() => ({
   usersMock: vi.fn(),
   sessionsMock: vi.fn(),
   auditMock: vi.fn(),
+  healthMock: vi.fn(),
+  readyMock: vi.fn(),
 }));
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -22,7 +24,13 @@ vi.mock('@/hooks/useAuth', () => ({
 }));
 
 vi.mock('@/services/api', () => ({
-  api: { users: usersMock, sessions: sessionsMock, audit: auditMock },
+  api: {
+    users: usersMock,
+    sessions: sessionsMock,
+    audit: auditMock,
+    health: healthMock,
+    ready: readyMock,
+  },
 }));
 
 vi.mock('@/features/demo/demoModeContext', () => ({
@@ -39,7 +47,10 @@ function renderDashboard() {
 }
 
 describe('DashboardPage demo mode', () => {
-  it('renders synthetic data without calling the API', () => {
+  it('renders synthetic console data without reading operator records', () => {
+    healthMock.mockResolvedValue({ status: 'ok', service: 'kerbsentra', version: 'test' });
+    readyMock.mockResolvedValue({ status: 'ready', checks: {} });
+
     renderDashboard();
 
     expect(screen.getByText('Synthetic threat snapshot')).toBeInTheDocument();

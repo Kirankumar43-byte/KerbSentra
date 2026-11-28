@@ -79,6 +79,13 @@ export interface DemoTelemetry extends DemoRecord {
   eventsLastHour: number;
 }
 
+export interface DemoNetworkEdge {
+  id: string;
+  source: string;
+  target: string;
+  label: string;
+}
+
 export const demoIdentities: DemoIdentity[] = [
   {
     id: 'demo-id-001',
@@ -193,6 +200,39 @@ export const demoEvents: DemoEvent[] = [
     identity: 'unknown@northwind.lab',
     endpoint: 'NWD-DC-01',
   },
+  {
+    id: 'demo-event-004',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:42:00Z',
+    source: 'Windows Security',
+    eventId: '4672',
+    title: 'Special privileges assigned to new logon',
+    severity: 'high',
+    identity: 'svc-backup@northwind.lab',
+    endpoint: 'NWD-DC-01',
+  },
+  {
+    id: 'demo-event-005',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:31:00Z',
+    source: 'Sysmon',
+    eventId: '11',
+    title: 'File created in sensitive directory',
+    severity: 'low',
+    identity: 'j.patel@northwind.lab',
+    endpoint: 'NWD-WKS-031',
+  },
+  {
+    id: 'demo-event-006',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:18:00Z',
+    source: 'Sysmon',
+    eventId: '3',
+    title: 'Outbound connection to rare destination',
+    severity: 'critical',
+    identity: 'svc-backup@northwind.lab',
+    endpoint: 'NWD-WKS-014',
+  },
 ];
 
 export const demoAlerts: DemoAlert[] = [
@@ -225,6 +265,16 @@ export const demoAlerts: DemoAlert[] = [
     rule: 'KS-WIN-4625-SPRAY',
     mitre: ['T1110.003'],
     status: 'new',
+  },
+  {
+    id: 'demo-alert-004',
+    data_class: 'demo',
+    observed_at: '2026-11-26T11:18:00Z',
+    title: 'Rare outbound destination from privileged account',
+    severity: 'critical',
+    rule: 'KS-SYSMON-003-OUTBOUND',
+    mitre: ['T1071', 'T1098'],
+    status: 'investigating',
   },
 ];
 
@@ -334,6 +384,39 @@ export const demoTelemetry: DemoTelemetry[] = [
     state: 'degraded',
     lagSeconds: 0,
     eventsLastHour: 0,
+  },
+];
+
+export const demoNetworkEdges: DemoNetworkEdge[] = [
+  {
+    id: 'demo-edge-001',
+    source: 'demo-id-001',
+    target: 'demo-asset-001',
+    label: 'Privileged logon on degraded workstation',
+  },
+  {
+    id: 'demo-edge-002',
+    source: 'demo-id-001',
+    target: 'demo-alert-001',
+    label: 'Alert linked to service account',
+  },
+  {
+    id: 'demo-edge-003',
+    source: 'demo-id-002',
+    target: 'demo-asset-002',
+    label: 'Rare workstation correlation',
+  },
+  {
+    id: 'demo-edge-004',
+    source: 'demo-asset-001',
+    target: 'demo-alert-004',
+    label: 'Rare outbound connection from endpoint',
+  },
+  {
+    id: 'demo-edge-005',
+    source: 'demo-id-003',
+    target: 'demo-asset-003',
+    label: 'Baseline endpoint association',
   },
 ];
 
