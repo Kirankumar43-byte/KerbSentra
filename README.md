@@ -56,13 +56,31 @@ Technology stack: React 19, TypeScript, React Router 7, TanStack Query, Tailwind
 | `npm run format:check` | All matched files use Prettier code style |
 | `npm run lint` | Clean |
 | `npm run typecheck` | Clean |
-| `npm test` | 34 test files, 85 tests passed |
-| `npm run build` | Vite 8.3.8 build succeeded in 2.07s |
+| `npm test` | 35 test files, 91 tests passed |
+| `npm run build` | Vite 8.3.8 build succeeded in 1.82s |
 | `npm audit --audit-level=high` | `found 0 vulnerabilities` |
 | `npm audit --omit=dev --audit-level=high` | `found 0 vulnerabilities` |
-| `npx playwright test` | 29 passed, including public homepage, dark/light theme persistence, computed SOC tokens, reduced motion, mobile/tablet/desktop navigation, demo workspace, sign-in, upgraded console, console routing, permissions, MFA, and incident flows |
+| `npx playwright test` | 30 passed, including public homepage, dark/light theme persistence, computed SOC tokens, reduced motion, mobile/tablet/desktop navigation, demo workspace, sign-in, unavailable security-control messaging, upgraded console, console routing, permissions, MFA, and incident flows |
 
-Backend code was not changed for this UI upgrade; backend verification evidence remains in [docs/PHASE_12_REPORT.md](docs/PHASE_12_REPORT.md). Phase 13 theme and responsive UI evidence is in [docs/PHASE_13_REPORT.md](docs/PHASE_13_REPORT.md).
+Phase 13 theme and responsive UI evidence is in [docs/PHASE_13_REPORT.md](docs/PHASE_13_REPORT.md).
+
+### Authentication verification
+
+| Check | Result |
+| --- | --- |
+| `python -m ruff format --check app tests migrations` | Pass; 149 files already formatted |
+| `python -m ruff check .` | Pass; All checks passed! |
+| `node node_modules/pyright/index.js` | Pass; 0 errors, 0 warnings, 0 informations |
+| `python -m alembic check` | `No new upgrade operations detected.` |
+| `python -m pytest -q` | Pass; 269 tests passed, 1 upstream anyio warning |
+| `python -m uv run --extra dev python -m pip_audit` | No known vulnerabilities; local `kerbsentra` package skipped from PyPI audit |
+| Live readiness with memory limiter | `{"status":"ready","checks":{"database":"up","redis":"disabled"}}` |
+| Live invalid password | `401 auth.invalid_credentials` |
+| Live valid login, protected route, logout | `login=200`, `me=200`, `logout=200`, `me_after_logout=401`; access/refresh/CSRF tokens issued without printing values |
+| Live rate-limit enforcement | `429 auth.rate_limited` with `Retry-After` after the configured attempt count |
+| Redis-down reproduction | `503 security.control_unavailable`; frontend now shows a safe retry message instead of raw backend detail |
+
+The exact root cause, files changed, and remaining limitations are recorded in [docs/AUTH_RATE_LIMIT_VERIFICATION_REPORT.md](docs/AUTH_RATE_LIMIT_VERIFICATION_REPORT.md).
 
 ## What this repository contains
 
@@ -93,6 +111,8 @@ Backend code was not changed for this UI upgrade; backend verification evidence 
 | [docs/PHASE_11_REPORT.md](docs/PHASE_11_REPORT.md) | Phase 11 completion report: OWASP checklist, verification, limit evidence, dependency review, and residual risks. |
 | [docs/PHASE_12_PLAN.md](docs/PHASE_12_PLAN.md) | Phase 12 implementation plan, PD-001 decision, and acceptance matrix. |
 | [docs/PHASE_12_REPORT.md](docs/PHASE_12_REPORT.md) | Phase 12 completion report: Compose/container evidence, CI commands, smoke/restore results, risks, and untested items. |
+| [docs/AUTHENTICATION_RATE_LIMITING.md](docs/AUTHENTICATION_RATE_LIMITING.md) | Authentication rate-limit backends, fail-closed behavior, and environment rules. |
+| [docs/AUTH_RATE_LIMIT_VERIFICATION_REPORT.md](docs/AUTH_RATE_LIMIT_VERIFICATION_REPORT.md) | Root-cause analysis, fix evidence, verification results, and remaining limitations. |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Operator guide for the local/private Compose profile and optional TLS proxy. |
 | [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md) | PostgreSQL logical backup, evidence volume backup, and disposable restore procedure. |
 | [docs/IDENTITY_RISK_ENGINE.md](docs/IDENTITY_RISK_ENGINE.md) | Deterministic identity risk snapshots, indicators, explanations, and evidence rules. |
@@ -428,6 +448,8 @@ python -m alembic upgrade head
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+For plain Uvicorn local development, keep `REDIS_ENABLED=false` and `RATE_LIMIT_BACKEND=memory` in `backend/.env`. Authentication remains rate limited by an in-process limiter, so Redis is not required. The Compose profile uses shared Redis instead; production rejects the memory backend. Restart Uvicorn after changing either value because settings are cached. See [AUTHENTICATION_RATE_LIMITING.md](docs/AUTHENTICATION_RATE_LIMITING.md).
+
 Create the first operator:
 
 ```powershell
@@ -485,4 +507,4 @@ The Phase 11 E2E suite builds and previews the local frontend on `127.0.0.1:4173
 
 ## Next step
 
-Phases 1–12 are complete and reported in the phase reports and [PHASE_12_REPORT.md](docs/PHASE_12_REPORT.md). No Phase 13 work, live integration, production deployment, or independent security assessment is claimed. Re-read [DECISIONS.md](docs/DECISIONS.md), [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md), [API_DESIGN.md](docs/API_DESIGN.md), [THREAT_MODEL.md](docs/THREAT_MODEL.md), [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), and the phase reports before any future work.
+Phases 1–13 are complete and reported in the phase reports, including [PHASE_13_REPORT.md](docs/PHASE_13_REPORT.md). The authentication rate-limit failure was diagnosed and fixed as recorded in [AUTH_RATE_LIMIT_VERIFICATION_REPORT.md](docs/AUTH_RATE_LIMIT_VERIFICATION_REPORT.md). No live integration, production deployment, or independent security assessment is claimed. Re-read [DECISIONS.md](docs/DECISIONS.md), [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md), [API_DESIGN.md](docs/API_DESIGN.md), [THREAT_MODEL.md](docs/THREAT_MODEL.md), [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), and the phase reports before any future work.

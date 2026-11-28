@@ -89,10 +89,10 @@ class RedisRateLimiter:
         count = int(await client.incr(redis_key))
         try:
             await client.expire(redis_key, window_seconds + 1)
-        except Exception:
+        except Exception as exc:
             with contextlib.suppress(Exception):
                 await client.delete(redis_key)
-            return -1
+            raise RuntimeError("failed to set rate limit expiration") from exc
         return count
 
     async def reset(self) -> None:

@@ -110,3 +110,33 @@ test('renders the sign-in page with a return link and accessible form', async ({
   await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Password', exact: true })).toBeVisible();
 });
+
+test('shows a safe sign-in error when an authentication security control is unavailable', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/auth/login', (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      headers: { 'retry-after': '900' },
+      body: JSON.stringify({
+        error: {
+          code: 'security.control_unavailable',
+          message: 'rate limiting is unavailable',
+          request_id: 'req-unavailable',
+        },
+      }),
+    }),
+  );
+  await page.goto('/login');
+
+  await page.getByRole('textbox', { name: 'Email' }).fill('analyst@lab.local');
+  await page.getByRole('textbox', { name: 'Password', exact: true }).fill('wrong-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  const error = page.getByTestId('login-error');
+  await expect(error).toContainText(
+    'Security verification is temporarily unavailable. Try again in 900 seconds.',
+  );
+  await expect(error).not.toContainText('rate limiting is unavailable');
+});

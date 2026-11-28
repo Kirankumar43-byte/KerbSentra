@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -75,5 +75,56 @@ describe('LoginForm', () => {
     await waitFor(() => {
       expect(loginMock).toHaveBeenCalledWith('analyst@lab.local', 'correct-password');
     });
+  });
+
+  it('shows a safe unavailable-security error without backend details', async () => {
+    const user = userEvent.setup();
+    loginMock.mockRejectedValue(
+      new ApiError(
+        503,
+        'security.control_unavailable',
+        'rate limiting is unavailable',
+        undefined,
+        undefined,
+        900,
+      ),
+    );
+    renderForm();
+
+    await user.type(screen.getByRole('textbox', { name: 'Email' }), 'analyst@lab.local');
+    await user.type(screen.getByLabelText('Password'), 'wrong-password');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    const error = await screen.findByTestId('login-error');
+    expect(error).toHaveTextContent(
+      'Security verification is temporarily unavailable. Try again in 900 seconds.',
+    );
+    expect(error).not.toHaveTextContent('rate limiting is unavailable');
+  });
+
+  it('shows a loading state and prevents duplicate submissions', async () => {
+    const user = userEvent.setup();
+    let release: (() => void) | undefined;
+    loginMock.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    renderForm();
+
+    await user.type(screen.getByRole('textbox', { name: 'Email' }), 'analyst@lab.local');
+    await user.type(screen.getByLabelText('Password'), 'correct-password');
+    const form = screen.getByRole('textbox', { name: 'Email' }).closest('form');
+    expect(form).not.toBeNull();
+
+    fireEvent.submit(form!);
+    await waitFor(() => expect(loginMock).toHaveBeenCalledTimes(1));
+
+    expect(await screen.findByRole('button', { name: 'Signing in…' })).toBeDisabled();
+    fireEvent.submit(form!);
+    expect(loginMock).toHaveBeenCalledTimes(1);
+
+    release?.();
   });
 });

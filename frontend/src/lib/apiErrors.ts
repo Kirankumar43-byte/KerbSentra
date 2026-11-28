@@ -2,6 +2,7 @@ import { ApiError } from '@/services/api';
 
 const errorMessages: Record<string, string> = {
   invalid_credentials: 'Email or password was not accepted.',
+  'auth.invalid_credentials': 'Email or password was not accepted.',
   'auth.mfa_invalid_code': 'The verification code was not accepted.',
   'auth.mfa_recovery_invalid': 'The recovery code was not accepted.',
   'auth.mfa_challenge_expired': 'The verification challenge expired. Sign in again.',
@@ -14,16 +15,34 @@ const errorMessages: Record<string, string> = {
   'authz.object_denied': 'You do not have access to this resource.',
 };
 
+const rateLimitCodes = new Set([
+  'ratelimit.exceeded',
+  'auth.rate_limited',
+  'auth.mfa_rate_limited',
+]);
+
+const unavailableMessages: Record<string, string> = {
+  'security.control_unavailable': 'Security verification is temporarily unavailable.',
+  service_unavailable: 'The service is temporarily unavailable.',
+};
+
+function withRetry(message: string, retryAfterSeconds: number | null): string {
+  if (retryAfterSeconds === null) {
+    return `${message} Try again shortly.`;
+  }
+  const unit = retryAfterSeconds === 1 ? 'second' : 'seconds';
+  return `${message} Try again in ${retryAfterSeconds} ${unit}.`;
+}
+
 export function formatApiError(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return 'The request could not be completed.';
   }
-  if (error.code === 'ratelimit.exceeded' || error.code === 'auth.mfa_rate_limited') {
-    if (error.retryAfterSeconds !== null) {
-      const unit = error.retryAfterSeconds === 1 ? 'second' : 'seconds';
-      return `Too many requests. Try again in ${error.retryAfterSeconds} ${unit}.`;
-    }
-    return 'Too many requests. Wait before trying again.';
+  if (rateLimitCodes.has(error.code)) {
+    return withRetry('Too many requests.', error.retryAfterSeconds);
   }
-  return errorMessages[error.code] ?? error.message ?? 'The request could not be completed.';
+  if (error.code in unavailableMessages) {
+    return withRetry(unavailableMessages[error.code], error.retryAfterSeconds);
+  }
+  return errorMessages[error.code] ?? 'The request could not be completed.';
 }

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -12,7 +12,6 @@ import { Label } from '@/components/ui/label';
 import { MfaChallenge } from '@/features/auth/MfaChallenge';
 import { useAuth } from '@/hooks/useAuth';
 import { formatApiError } from '@/lib/apiErrors';
-import { ApiError } from '@/services/api';
 import { isMfaChallengeResult, type MfaChallengeResponse } from '@/types/api';
 
 const loginSchema = z.object({
@@ -29,11 +28,13 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [challenge, setChallenge] = useState<MfaChallengeResponse | null>(null);
+  const submittingRef = useRef(false);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
   const { errors, isSubmitting } = form.formState;
+  const isBusy = isSubmitting || auth.status === 'loading';
 
   const redirectTo = () => {
     const destination = (location.state as { from?: string } | null)?.from ?? '/dashboard';
@@ -41,6 +42,10 @@ export function LoginForm() {
   };
 
   const handleValidSubmit = async (values: LoginFormValues) => {
+    if (submittingRef.current) {
+      return;
+    }
+    submittingRef.current = true;
     setFormError(null);
     try {
       const result = await auth.login(values.email, values.password);
@@ -50,15 +55,9 @@ export function LoginForm() {
       }
       redirectTo();
     } catch (error) {
-      if (
-        error instanceof ApiError &&
-        error.status === 401 &&
-        error.code === 'invalid_credentials'
-      ) {
-        setFormError('Email or password was not accepted.');
-      } else {
-        setFormError(formatApiError(error));
-      }
+      setFormError(formatApiError(error));
+    } finally {
+      submittingRef.current = false;
     }
   };
 
@@ -91,9 +90,13 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} className="space-y-5" aria-busy={isBusy} noValidate>
       {formError ? (
-        <Alert data-testid="login-error" className="border-red-500/40 bg-red-500/10 text-red-200">
+        <Alert
+          data-testid="login-error"
+          aria-live="assertive"
+          className="border-red-500/40 bg-red-500/10 text-red-200"
+        >
           {formError}
         </Alert>
       ) : null}
@@ -148,9 +151,9 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting || auth.status === 'loading'}>
-        {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-        {isSubmitting ? 'Authenticating' : 'Sign in'}
+      <Button type="submit" className="w-full" disabled={isBusy}>
+        {isBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
+        {isBusy ? 'Signing in…' : 'Sign in'}
       </Button>
     </form>
   );

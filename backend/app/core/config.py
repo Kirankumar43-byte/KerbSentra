@@ -288,6 +288,8 @@ class Settings(BaseSettings):
         if not self.evidence_allowed_mime_types.strip():
             raise ValueError("EVIDENCE_ALLOWED_MIME_TYPES must not be empty")
         if self.app_env == "production":
+            if self.rate_limit_backend != "redis":
+                raise ValueError("RATE_LIMIT_BACKEND=redis is required in production")
             if not self.auth_cookie_secure:
                 raise ValueError("AUTH_COOKIE_SECURE must be true in production")
             if "*" in self.cors_origin_list:
