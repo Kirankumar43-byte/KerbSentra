@@ -16,7 +16,7 @@ export const DropdownMenuContent = forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 min-w-48 overflow-hidden rounded-lg border border-ink-700 bg-ink-900 p-1 text-slate-200 shadow-xl',
+        'z-50 min-w-48 overflow-hidden rounded-lg border border-line bg-panel p-1 text-foreground shadow-[var(--card-shadow)]',
         className,
       )}
       {...props}
@@ -32,7 +32,7 @@ export const DropdownMenuItem = forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      'flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none focus:bg-ink-800 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none transition-colors duration-200 focus:bg-ink-800 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}
@@ -46,10 +46,7 @@ export const DropdownMenuLabel = forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Label
     ref={ref}
-    className={cn(
-      'px-3 py-2 text-xs font-semibold tracking-wide text-slate-400 uppercase',
-      className,
-    )}
+    className={cn('px-3 py-2 text-xs font-semibold tracking-wide text-muted uppercase', className)}
     {...props}
   />
 ));
@@ -61,7 +58,7 @@ export const DropdownMenuSeparator = forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Separator
     ref={ref}
-    className={cn('-mx-1 my-1 h-px bg-ink-700', className)}
+    className={cn('-mx-1 my-1 h-px bg-line', className)}
     {...props}
   />
 ));

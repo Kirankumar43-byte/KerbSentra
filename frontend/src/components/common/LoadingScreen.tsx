@@ -10,7 +10,7 @@ export function LoadingScreen({ label = 'Loading KERBSENTRA' }: LoadingScreenPro
   return (
     <div
       role="status"
-      className="flex min-h-screen flex-col items-center justify-center gap-5 bg-ink-950 text-slate-300"
+      className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas text-foreground"
     >
       <span className="text-accent-400">
         <BrandMark className="h-16 w-16" />

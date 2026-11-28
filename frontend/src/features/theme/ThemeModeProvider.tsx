@@ -23,9 +23,10 @@ export function ThemeModeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = mode;
     document.documentElement.style.colorScheme = mode;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', mode === 'dark' ? '#050b18' : '#f4f7fb');
+    const canvas = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
+    if (canvas) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
+    }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, mode);
     } catch {

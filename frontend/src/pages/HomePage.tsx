@@ -88,7 +88,7 @@ export function HomePage() {
         <section id="home" className="relative overflow-hidden scroll-mt-20">
           <div className="hero-grid absolute inset-0" aria-hidden="true" />
           <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-16 pb-20 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-8 lg:pt-24">
-            <div className="relative space-y-7">
+            <div className="card-enter relative space-y-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/25 bg-brand-cyan/5 px-3 py-1 text-[11px] font-semibold tracking-widest text-brand-cyan uppercase">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Enterprise SOC Platform
@@ -149,8 +149,12 @@ export function HomePage() {
               id="features"
               className="grid gap-4 scroll-mt-20 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
             >
-              {features.map(({ title, description, icon: Icon }) => (
-                <div key={title} className="panel-surface panel-hover group rounded-xl p-5">
+              {features.map(({ title, description, icon: Icon }, index) => (
+                <div
+                  key={title}
+                  className="panel-surface panel-hover card-enter group rounded-xl p-5"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
                   <span className="grid h-11 w-11 place-items-center rounded-lg bg-brand-blue/10 text-brand-cyan ring-1 ring-brand-cyan/20 transition-colors group-hover:bg-brand-cyan/15">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>

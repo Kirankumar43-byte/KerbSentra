@@ -65,7 +65,7 @@ export function LoginPage() {
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to public site
           </Link>
-          <Card className="panel-surface">
+          <Card className="panel-surface card-enter">
             <CardHeader className="gap-2 pb-4">
               <div className="mb-2 text-brand-cyan lg:hidden">
                 <BrandMark className="h-10 w-10" />

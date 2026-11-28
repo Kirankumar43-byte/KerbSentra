@@ -309,6 +309,27 @@ The overview endpoint may be added in this phase only as counts of real tables t
 
 **Status:** Complete and verified locally on 26 November 2026. See [PHASE_12_PLAN.md](PHASE_12_PLAN.md) and [PHASE_12_REPORT.md](PHASE_12_REPORT.md). Approved PD-001 was applied: Compose contains only implemented components and records worker/OpenSearch as N/A. Container images, private/loopback Compose topology, CI workflows, deployment/backup docs, and artifact tests were added; backend, frontend, Compose config/build, smoke/restore checks passed locally. TLS proxy with operator certificates, hosted CI, container scanning, live integrations, public deployment, commit, push, and Phase 13 remain untested or out of scope.
 
+## Phase 13 — Complete enterprise SOC theme system
+
+**Goal:** Finish the global dark/light theme system and apply a consistent, responsive, accessible UI pass without changing backend contracts.
+
+**Build:**
+
+- Complete `ThemeModeProvider`, the accessibility-labelled `ThemeToggle`, pre-paint theme bootstrap, and shared semantic design tokens.
+- Replace remaining theme-incompatible colors and arbitrary shadows with tokens; align `theme-color` metadata with the active canvas token.
+- Upgrade shared primitives, public pages, login, console shell, dashboard, and animation/loading states while preserving every registered route.
+- Keep demo data frontend-only, clearly labeled, and safely switchable.
+- Add theme, reduced-motion, responsive-navigation, and demo-mode tests.
+
+**Acceptance:**
+
+- Theme persists across refresh and navigation with no wrong-theme flash.
+- All registered routes and shared primitives flip together; reduced-motion is honored.
+- Formatting, lint, type checking, unit tests, E2E tests, production build, and audits pass locally.
+- Browser verification covers desktop, tablet, mobile, theme switching, demo labeling, and critical console flows.
+
+**Status:** Complete and verified locally on 28 November 2026. See [PHASE_13_REPORT.md](PHASE_13_REPORT.md) and [THEME_SYSTEM.md](THEME_SYSTEM.md). Backend, migrations, API contracts, RBAC rules, detection logic, live integrations, hosted CI, public deployment, visual regression baselines, and independent accessibility audit remain out of scope.
+
 ## Suggested Phase 2 starting instructions
 
 When Phase 2 is approved, do this and nothing from later phases:

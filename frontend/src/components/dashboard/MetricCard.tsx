@@ -24,6 +24,7 @@ interface MetricCardProps {
   demoLabel?: boolean;
   animate?: boolean;
   trend?: number[];
+  enterDelay?: number;
 }
 
 export function MetricCard({
@@ -36,9 +37,13 @@ export function MetricCard({
   demoLabel = false,
   animate = true,
   trend,
+  enterDelay = 0,
 }: MetricCardProps) {
   return (
-    <div className="panel-surface panel-hover rounded-xl p-5">
+    <div
+      className="panel-surface panel-hover card-enter rounded-xl p-5"
+      style={enterDelay > 0 ? { animationDelay: `${enterDelay}ms` } : undefined}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">{label}</p>

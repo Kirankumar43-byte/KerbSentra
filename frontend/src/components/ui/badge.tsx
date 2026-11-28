@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'border-accent-500/40 bg-accent-500/10 text-accent-300',
-        neutral: 'border-ink-700 bg-ink-800 text-slate-300',
+        neutral: 'border-line bg-ink-800 text-foreground',
         success: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
         warning: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
         danger: 'border-red-500/40 bg-red-500/10 text-red-300',

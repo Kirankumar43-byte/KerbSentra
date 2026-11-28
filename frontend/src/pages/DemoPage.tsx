@@ -1,6 +1,7 @@
 import { Activity, Database, Fingerprint, Monitor, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { ActivityTimeline } from '@/components/dashboard/ActivityTimeline';
 import { EventTable } from '@/components/dashboard/EventTable';
 import { MetricCard } from '@/components/dashboard/MetricCard';
@@ -17,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import {
   demoAlerts,
   demoAuditEvents,
@@ -41,9 +43,12 @@ function SectionTitle({ title, note }: { title: string; note: string }) {
 }
 
 export function DemoPage() {
+  const { enabled } = useDemoMode();
+
   return (
     <div className="min-h-screen bg-canvas">
       <PublicNavbar />
+      {!enabled ? <DemoBanner /> : null}
 
       <main className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
         <section className="space-y-5">
@@ -74,9 +79,10 @@ export function DemoPage() {
           aria-label="Demo platform metrics"
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {demoStatistics.slice(0, 4).map(({ label, value, suffix, tone }) => (
+          {demoStatistics.slice(0, 4).map(({ label, value, suffix, tone }, index) => (
             <MetricCard
               key={label}
+              enterDelay={index * 70}
               label={label}
               value={value}
               suffix={suffix}

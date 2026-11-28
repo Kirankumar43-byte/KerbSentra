@@ -29,6 +29,7 @@ import {
 } from '@/data/demoData';
 import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
 import type { AuditLogView, SessionView, UserAdminView } from '@/types/api';
@@ -96,6 +97,7 @@ function buildNetworkNodes(): ThreatNetworkNode[] {
 export function DashboardPage() {
   const { tokens } = useAuth();
   const { enabled: demoEnabled } = useDemoMode();
+  const reducedMotion = usePrefersReducedMotion();
   const [severityFilter, setSeverityFilter] = useState<SeverityFilterValue>('all');
   const usersQuery = useQuery({
     queryKey: ['admin', 'users'],
@@ -281,9 +283,10 @@ export function DashboardPage() {
                 tone: 'amber' as const,
                 trend: trendData.map((point) => point.count),
               },
-            ].map((card) => (
+            ].map((card, index) => (
               <MetricCard
                 key={card.label}
+                enterDelay={index * 70}
                 label={card.label}
                 value={card.value}
                 icon={card.icon}
@@ -357,6 +360,7 @@ export function DashboardPage() {
                     name="Events"
                     fill="var(--chart-series)"
                     radius={[4, 4, 0, 0]}
+                    isAnimationActive={!reducedMotion}
                   />
                 </BarChart>
               </ResponsiveContainer>

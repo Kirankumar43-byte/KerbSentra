@@ -50,7 +50,7 @@ export function Sidebar({ onNavigate, collapsed = false }: SidebarProps) {
             aria-label={collapsed ? label : undefined}
             className={({ isActive }) =>
               cn(
-                'flex items-center rounded-lg text-sm font-medium transition-colors',
+                'flex items-center rounded-lg text-sm font-medium transition-colors duration-200',
                 collapsed ? 'h-10 w-10 justify-center' : 'gap-3 px-3 py-2.5',
                 isActive
                   ? 'bg-brand-cyan/10 text-brand-cyan ring-1 ring-brand-cyan/25'

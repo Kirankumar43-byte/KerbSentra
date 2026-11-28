@@ -166,7 +166,7 @@ export function AppShell() {
   return (
     <div
       className={cn(
-        'min-h-screen bg-canvas lg:grid',
+        'sidebar-grid min-h-screen bg-canvas lg:grid',
         sidebarCollapsed
           ? 'lg:grid-cols-[76px_minmax(0,1fr)]'
           : 'lg:grid-cols-[264px_minmax(0,1fr)]',
@@ -221,7 +221,7 @@ export function AppShell() {
                 <button
                   key={to}
                   type="button"
-                  className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-surface hover:text-slate-100"
+                  className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-foreground transition-colors duration-200 hover:bg-surface hover:text-brand-cyan"
                   onClick={() => {
                     setSearchOpen(false);
                     void navigate(to);
@@ -285,9 +285,10 @@ export function AppShell() {
 
           <div className="flex items-center gap-2">
             <span
-              className="hidden font-mono text-[11px] text-slate-500 2xl:inline"
+              className="hidden items-center gap-2 font-mono text-[11px] text-slate-500 2xl:inline-flex"
               title={now.toLocaleString()}
             >
+              <span className="live-dot" aria-hidden="true" />
               {now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ·{' '}
               {now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
             </span>

@@ -4,11 +4,11 @@ Identity threat intelligence and AI-assisted security operations platform.
 
 **Tagline:** Detect. Correlate. Investigate. Respond.
 
-**Status:** Phases 1–12 are implemented and locally verified: backend foundation, frontend console, secure telemetry ingestion, deterministic detection with a narrow Sigma-compatible subset, alerts, replay, coverage, fixture-backed integration readiness with lab authorization, identity/asset inventory, and integration status APIs, plus deterministic identity intelligence, correlation graph, investigation timeline, statistical behavior anomalies, privilege exposure, optional AI investigation, case-scoped incidents with evidence custody and simulation-only response, Phase 10 threat intelligence and detection workbench, Phase 11 optional TOTP MFA and security QA, and Phase 12 private/loopback Compose deployment, container images, CI workflows, and deployment/backup documentation. Live integrations, live threat-intelligence provider calls, live response, OpenSearch indexing, hosted CI execution, public deployment, full Sigma compatibility, an independent security assessment, worker/Celery, and full CI/CD are not claimed.
+**Status:** Phases 1–12 are implemented and locally verified: backend foundation, frontend console, secure telemetry ingestion, deterministic detection with a narrow Sigma-compatible subset, alerts, replay, coverage, fixture-backed integration readiness with lab authorization, identity/asset inventory, and integration status APIs, plus deterministic identity intelligence, correlation graph, investigation timeline, statistical behavior anomalies, privilege exposure, optional AI investigation, case-scoped incidents with evidence custody and simulation-only response, Phase 10 threat intelligence and detection workbench, Phase 11 optional TOTP MFA and security QA, and Phase 12 private/loopback Compose deployment, container images, CI workflows, and deployment/backup documentation, plus Phase 13 persistent dark/light SOC themes with semantic design tokens and a responsive, accessible UI pass. Live integrations, live threat-intelligence provider calls, live response, OpenSearch indexing, hosted CI execution, public deployment, full Sigma compatibility, an independent security assessment, worker/Celery, and full CI/CD are not claimed.
 
 ## UI overview
 
-The frontend provides two clearly separated experiences:
+The frontend provides two clearly separated experiences that share one persistent, token-driven theme system:
 
 - `/` — public, premium security homepage with animated network visual, platform features, threat intelligence summary, architecture flow, demo statistics, and project footer.
 - `/login` — premium operator sign-in with a security-focused hero and accessible form.
@@ -23,27 +23,28 @@ Screenshots:
 
 ### Features
 
-- Persistent dark/light SOC themes with a header switcher, theme-aware CSS tokens, `#070B14` dark canvas, `#0B1220` dark sidebar, `#101A2B` dark cards, light SOC contrast palette, cyan/blue accents, and status-specific severity colors.
+- Persistent dark/light SOC themes with accessible header switchers, pre-paint theme bootstrap, semantic CSS tokens, `#070B14` dark canvas, cool-gray light canvas, cyan/blue accents, and status-specific severity colors.
+- Shared token-driven primitives for buttons, cards, inputs, tables, badges, dialogs, dropdowns, alerts, skeletons, charts, and navigation so every registered route inherits the same theme.
 - Responsive public navigation with mobile dialog, anchor sections, direct console access, and the same persisted theme switcher.
-- Permission-aware console navigation with collapsible desktop sidebar, command search (`Ctrl/Cmd+K`), operational notices, breadcrumbs, page transitions, session status, demo toggle, and operator menu.
-- Reusable dashboard components for metrics, sparklines, severity filters, event tables, activity timelines, threat cards, relationship maps, system health probes, skeleton loading, empty states, and animated numbers.
-- Reduced-motion support for all decorative network, pulse, flow, and page transitions; theme selection is applied before first paint to avoid a flash.
+- Permission-aware console navigation with animated collapsible sidebar, command search (`Ctrl/Cmd+K`), operational notices, live-status indicator, breadcrumbs, page transitions, session status, demo toggle, and operator menu.
+- Reusable dashboard components for metrics, sparklines, severity filters, event tables, activity timelines, threat cards, relationship maps, system health probes, shimmer skeletons, empty states, and animated numbers.
+- Subtle card entrance, chart, hover, focus, and loading animations with `prefers-reduced-motion` support; theme selection is applied before first paint to avoid a flash.
 
 ### Local setup and demo mode
 
 Start the backend and frontend as documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), then open `http://localhost:5173`. The public homepage is available without authentication; console routes require an operator session.
 
-Demo mode is off by default. Enable it with either the console header toggle or `VITE_DEMO_MODE=true` in `frontend/.env.local`. The toggle preference is stored in `localStorage` under `kerbsentra.demo-mode`; an environment override always forces demo mode on. Demo data is generated only in the frontend under `frontend/src/data/demoData.ts`, uses fictional `northwind.lab` identities and RFC 5737 addresses, and never calls a backend endpoint. Theme preference is stored separately in `localStorage` under `kerbsentra.theme`, defaults to dark SOC, and applies to both public and console routes.
+Demo mode is off by default. Enable it with either the console header toggle or `VITE_DEMO_MODE=true` in `frontend/.env.local`. The toggle preference is stored in `localStorage` under `kerbsentra.demo-mode`; an environment override always forces demo mode on. Demo data is generated only in the frontend under `frontend/src/data/demoData.ts`, uses fictional `northwind.lab` identities and RFC 5737 addresses, and never calls a backend endpoint. Theme preference is stored separately in `localStorage` under `kerbsentra.theme`, defaults to dark SOC, and applies to both public and console routes. See [THEME_SYSTEM.md](docs/THEME_SYSTEM.md) for token and provider details.
 
 ### UI architecture
 
 - `src/pages/` — route pages for public, login, and console experiences.
 - `src/components/marketing/` — public navbar, footer, architecture flow, and animated network visual.
-- `src/components/dashboard/` — console-specific reusable cards, badges, tables, and timelines.
-- `src/components/common/` — shared demo banner, animated number, theme switcher, skeleton, empty state, and page header.
 - `src/components/dashboard/` — metric cards, sparklines, severity filters, threat network, system health panel, tables, timelines, and badges.
-- `src/features/theme/` — dark/light SOC theme context and localStorage preference.
+- `src/components/common/` — shared demo banner, animated number, theme switcher, skeleton, empty state, and page header.
+- `src/features/theme/` — dark/light SOC theme context, provider, and localStorage preference.
 - `src/features/demo/` — demo-mode context and localStorage preference.
+- `src/hooks/usePrefersReducedMotion.ts` — shared reduced-motion preference used by animated numbers and charts.
 - `src/data/demoData.ts` — synthetic datasets with `data_class: 'demo'`.
 
 Technology stack: React 19, TypeScript, React Router 7, TanStack Query, Tailwind CSS 4, Radix UI primitives, React Hook Form, Zod, Recharts, Lucide icons, Vitest, and Playwright. No runtime UI dependency was added for this upgrade.
@@ -55,13 +56,13 @@ Technology stack: React 19, TypeScript, React Router 7, TanStack Query, Tailwind
 | `npm run format:check` | All matched files use Prettier code style |
 | `npm run lint` | Clean |
 | `npm run typecheck` | Clean |
-| `npm test` | 33 test files, 82 tests passed |
-| `npm run build` | Vite 8.3.8 build succeeded in 2.52s |
+| `npm test` | 34 test files, 85 tests passed |
+| `npm run build` | Vite 8.3.8 build succeeded in 2.07s |
 | `npm audit --audit-level=high` | `found 0 vulnerabilities` |
 | `npm audit --omit=dev --audit-level=high` | `found 0 vulnerabilities` |
-| `npx playwright test` | 26 passed, including public homepage, dark/light theme persistence, demo workspace, sign-in, upgraded console, console routing, permissions, MFA, and incident flows |
+| `npx playwright test` | 29 passed, including public homepage, dark/light theme persistence, computed SOC tokens, reduced motion, mobile/tablet/desktop navigation, demo workspace, sign-in, upgraded console, console routing, permissions, MFA, and incident flows |
 
-Backend code was not changed for this UI upgrade; backend verification evidence remains in [docs/PHASE_12_REPORT.md](docs/PHASE_12_REPORT.md).
+Backend code was not changed for this UI upgrade; backend verification evidence remains in [docs/PHASE_12_REPORT.md](docs/PHASE_12_REPORT.md). Phase 13 theme and responsive UI evidence is in [docs/PHASE_13_REPORT.md](docs/PHASE_13_REPORT.md).
 
 ## What this repository contains
 

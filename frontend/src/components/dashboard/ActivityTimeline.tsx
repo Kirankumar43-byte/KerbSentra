@@ -19,7 +19,7 @@ export function ActivityTimeline({ items }: ActivityTimelineProps) {
       <span className="absolute top-2 bottom-2 left-[7px] w-px bg-ink-700" aria-hidden="true" />
       {items.map((item) => (
         <li key={item.id} className="relative">
-          <span className="absolute top-1.5 -left-6 h-3.5 w-3.5 rounded-full border-2 border-brand-cyan bg-ink-950 shadow-[0_0_0_4px_rgba(34,211,238,0.08)]" />
+          <span className="timeline-dot absolute top-1.5 -left-6 h-3.5 w-3.5 rounded-full border-2 border-brand-cyan bg-ink-950" />
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium text-slate-200">{item.title}</p>
             {item.severity ? <SeverityBadge severity={item.severity} /> : null}

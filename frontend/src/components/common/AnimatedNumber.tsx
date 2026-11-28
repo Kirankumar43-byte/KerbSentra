@@ -1,26 +1,19 @@
 import { useEffect, useState } from 'react';
 
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+
 interface AnimatedNumberProps {
   value: number;
   suffix?: string;
   durationMs?: number;
 }
 
-function reducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-  );
-}
-
 export function AnimatedNumber({ value, suffix = '', durationMs = 900 }: AnimatedNumberProps) {
-  const [displayed, setDisplayed] = useState(() => (reducedMotion() ? value : 0));
+  const reducedMotion = usePrefersReducedMotion();
+  const [displayed, setDisplayed] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion()) {
-      queueMicrotask(() => setDisplayed(value));
-      return;
-    }
+    if (reducedMotion) return;
 
     let frame = 0;
     const startedAt = performance.now();
@@ -32,11 +25,11 @@ export function AnimatedNumber({ value, suffix = '', durationMs = 900 }: Animate
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [durationMs, value]);
+  }, [durationMs, reducedMotion, value]);
 
   return (
     <>
-      {Math.round(displayed).toLocaleString()}
+      {Math.round(reducedMotion ? value : displayed).toLocaleString()}
       {suffix}
     </>
   );

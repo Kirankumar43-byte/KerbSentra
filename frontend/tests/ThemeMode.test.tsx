@@ -35,6 +35,15 @@ describe('theme mode', () => {
     expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
   });
 
+  it('ignores an invalid stored theme and falls back to dark SOC', () => {
+    window.localStorage.setItem('kerbsentra.theme', 'high-contrast');
+
+    renderTheme();
+
+    expect(screen.getByTestId('theme-mode')).toHaveTextContent('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
   it('toggles themes and persists the selection', async () => {
     const user = userEvent.setup();
     const view = renderTheme();

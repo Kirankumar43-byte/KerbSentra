@@ -182,7 +182,7 @@ Use PostgreSQL with UUID primary keys, foreign keys, constraints, indexes, and A
 
 ## 8. Frontend design
 
-Enterprise SOC interface: dark navy background, restrained blue accents, professional typography, consistent spacing, accessible contrast, responsive layout, clear severity indicators, searchable data tables, interactive charts, useful empty states, loading states, error states, and confirmation dialogs.
+Enterprise SOC interface: persistent dark navy and light cool-gray themes through one token system, restrained cyan/blue accents, professional typography, consistent spacing, accessible contrast, responsive layout, clear severity indicators, searchable data tables, interactive charts, useful empty states, loading states, error states, and confirmation dialogs.
 
 Navigation, once each destination has a working implementation:
 

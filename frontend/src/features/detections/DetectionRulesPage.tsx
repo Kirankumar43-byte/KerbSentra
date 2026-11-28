@@ -421,7 +421,7 @@ export function DetectionRulesPage() {
                 <label className="flex items-center gap-2 text-sm text-slate-300">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-cyan-400"
+                    className="h-4 w-4 accent-accent-400"
                     checked={ruleForm.enabled}
                     onChange={(event) =>
                       setRuleForm({ ...ruleForm, enabled: event.target.checked })
@@ -458,7 +458,7 @@ export function DetectionRulesPage() {
                 <label className="flex items-center gap-2 self-end text-sm text-slate-300">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-cyan-400"
+                    className="h-4 w-4 accent-accent-400"
                     checked={sigmaForm.enabled}
                     onChange={(event) =>
                       setSigmaForm({ ...sigmaForm, enabled: event.target.checked })

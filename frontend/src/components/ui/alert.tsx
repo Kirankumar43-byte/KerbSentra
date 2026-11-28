@@ -6,7 +6,10 @@ export function Alert({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       role="alert"
-      className={cn('rounded-lg border border-ink-700 bg-ink-900/80 p-4 text-sm', className)}
+      className={cn(
+        'rounded-lg border border-line bg-panel/80 p-4 text-sm text-foreground',
+        className,
+      )}
       {...props}
     />
   );

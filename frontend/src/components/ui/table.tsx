@@ -11,7 +11,7 @@ export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElem
 }
 
 export function TableHeader({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn('[&_tr]:border-b [&_tr]:border-ink-700', className)} {...props} />;
+  return <thead className={cn('[&_tr]:border-b [&_tr]:border-line', className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
@@ -21,7 +21,10 @@ export function TableBody({ className, ...props }: HTMLAttributes<HTMLTableSecti
 export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn('border-b border-ink-700/70 transition-colors hover:bg-ink-800/50', className)}
+      className={cn(
+        'border-b border-line/70 transition-colors duration-200 hover:bg-surface/60',
+        className,
+      )}
       {...props}
     />
   );
@@ -31,7 +34,7 @@ export function TableHead({ className, ...props }: HTMLAttributes<HTMLTableCellE
   return (
     <th
       className={cn(
-        'h-10 px-3 text-left align-middle text-xs font-semibold tracking-wide text-slate-400 uppercase',
+        'h-10 px-3 text-left align-middle text-xs font-semibold tracking-wide text-muted uppercase',
         className,
       )}
       {...props}
@@ -40,9 +43,9 @@ export function TableHead({ className, ...props }: HTMLAttributes<HTMLTableCellE
 }
 
 export function TableCell({ className, ...props }: HTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('px-3 py-3 align-middle text-slate-300', className)} {...props} />;
+  return <td className={cn('px-3 py-3 align-middle text-foreground', className)} {...props} />;
 }
 
 export function TableCaption({ className, ...props }: HTMLAttributes<HTMLTableCaptionElement>) {
-  return <caption className={cn('mt-4 text-sm text-slate-500', className)} {...props} />;
+  return <caption className={cn('mt-4 text-sm text-subtle', className)} {...props} />;
 }

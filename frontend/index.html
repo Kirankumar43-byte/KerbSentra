@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#050b18" />
+    <meta name="theme-color" content="#070b14" />
     <meta
       name="description"
       content="KERBSENTRA identity threat intelligence and security operations console."
@@ -17,7 +17,7 @@
         document.documentElement.style.colorScheme = theme;
         document
           .querySelector('meta[name="theme-color"]')
-          .setAttribute('content', theme === 'light' ? '#f4f7fb' : '#050b18');
+          ?.setAttribute('content', theme === 'light' ? '#f4f7fb' : '#070b14');
       } catch (error) {
         document.documentElement.dataset.theme = 'dark';
       }

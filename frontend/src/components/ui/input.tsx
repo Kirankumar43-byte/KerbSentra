@@ -11,7 +11,7 @@ export function Input({
     <input
       type={type}
       className={cn(
-        'h-10 w-full rounded-md border border-ink-700 bg-ink-950/70 px-3 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:border-accent-500 disabled:cursor-not-allowed disabled:opacity-50',
+        'h-10 w-full rounded-md border border-line bg-canvas/70 px-3 text-sm text-foreground transition-colors duration-200 placeholder:text-subtle focus-visible:border-accent-500 disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}

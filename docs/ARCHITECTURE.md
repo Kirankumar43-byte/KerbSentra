@@ -100,7 +100,7 @@ Code will live under `backend/app/` when Phase 2 starts. Contexts match the targ
 
 ## Frontend architecture
 
-The frontend is a Vite React TypeScript application. It will be created in Phase 3, and only routes with a working API or an honest empty state will be registered.
+The frontend is a Vite React TypeScript application implemented from Phase 3 onward. Only routes with a working API or an honest empty state are registered.
 
 | Area | Role |
 | --- | --- |
@@ -116,7 +116,7 @@ The frontend is a Vite React TypeScript application. It will be created in Phase
 
 TanStack Query owns server state. React Hook Form and Zod own form validation. The client repeats validation for usability and the API repeats it for enforcement.
 
-Visual direction is a dark navy SOC workspace with restrained blue accents, accessible contrast, and explicit severity. Charts use Recharts only for data the API returned. Empty, loading, and error states are part of each screen. Navigation items stay unregistered until the screen is real.
+Visual direction is a persistent dark/light SOC workspace with layered navy or cool-gray surfaces, restrained cyan/blue accents, accessible contrast, and explicit severity. A single token layer in `frontend/src/index.css` is consumed by shared primitives and feature screens; see [THEME_SYSTEM.md](THEME_SYSTEM.md). Charts use Recharts only for data the API returned or for clearly labeled demo fixtures. Empty, loading, and error states are part of each screen. Navigation items stay unregistered until the screen is real.
 
 ## Data ownership
 
