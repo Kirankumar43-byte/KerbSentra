@@ -744,6 +744,135 @@ export const demoResponseRequests = [
   },
 ];
 
+export const demoDirectorySync = {
+  status: 'healthy',
+  lastSync: '2026-11-26T12:10:00Z',
+  nextSync: '2026-11-26T12:40:00Z',
+  source: 'northwind.lab (synthetic AD fixture)',
+  usersSynced: 486,
+  groupsSynced: 64,
+  errors: 1,
+  history: [
+    {
+      id: 'ds-1',
+      at: '2026-11-26T12:10:00Z',
+      status: 'success',
+      users: 486,
+      groups: 64,
+      detail: 'Delta sync completed',
+    },
+    {
+      id: 'ds-2',
+      at: '2026-11-26T11:40:00Z',
+      status: 'success',
+      users: 486,
+      groups: 64,
+      detail: 'Delta sync completed',
+    },
+    {
+      id: 'ds-3',
+      at: '2026-11-26T11:10:00Z',
+      status: 'warning',
+      users: 485,
+      groups: 64,
+      detail: '1 object skipped due to schema mismatch',
+    },
+  ],
+};
+
+export const demoWindowsEndpoints = [
+  {
+    id: 'we-1',
+    hostname: 'NWD-WKS-014',
+    os: 'Windows 11 23H2',
+    ip: '192.0.2.14',
+    risk: 'high',
+    owner: 'Avery Morgan',
+    status: 'degraded',
+    telemetry: 'partial',
+    lastSeen: '2026-11-26T12:19:00Z',
+  },
+  {
+    id: 'we-2',
+    hostname: 'NWD-DC-01',
+    os: 'Windows Server 2022',
+    ip: '192.0.2.10',
+    risk: 'critical',
+    owner: 'Directory Services',
+    status: 'healthy',
+    telemetry: 'healthy',
+    lastSeen: '2026-11-26T12:18:00Z',
+  },
+  {
+    id: 'we-3',
+    hostname: 'NWD-WKS-031',
+    os: 'Windows 10 22H2',
+    ip: '198.51.100.31',
+    risk: 'medium',
+    owner: 'Jordan Patel',
+    status: 'offline',
+    telemetry: 'offline',
+    lastSeen: '2026-11-25T18:41:00Z',
+  },
+];
+
+export const demoLabAuthorizations = [
+  {
+    id: 'lab-1',
+    lab_name: 'Northwind Identity Lab',
+    status: 'active',
+    scope: 'Synthetic AD, Windows endpoints, telemetry fixtures',
+    owner: 'SOC Lab Admin',
+    expires: '2026-12-31T00:00:00Z',
+    simulation: 'Allowed (simulation only)',
+  },
+];
+
+export const demoIdentityRiskProfiles = demoIdentities.map((i) => ({
+  identityId: i.id,
+  identity: i.principal,
+  score: i.riskScore,
+  level: i.riskLevel,
+  mfa: i.principal !== 'svc-backup',
+  privileged: i.principal === 'svc-backup' || i.principal === 'lab-admin',
+  suspiciousLogins: i.riskScore > 70 ? 3 : 0,
+  lastSeen: i.observed_at,
+}));
+
+export const demoTimeline = [
+  {
+    id: 'tl-1',
+    at: '2026-11-26T12:22:00Z',
+    title: 'Privileged group modification',
+    severity: 'high',
+    source: 'Windows Security',
+    actor: 'svc-backup@northwind.lab',
+  },
+  {
+    id: 'tl-2',
+    at: '2026-11-26T12:11:00Z',
+    title: 'Suspicious command shell child process',
+    severity: 'medium',
+    source: 'Sysmon',
+    actor: 'a.morgan@northwind.lab',
+  },
+  {
+    id: 'tl-3',
+    at: '2026-11-26T11:57:00Z',
+    title: 'Repeated failed logon attempts',
+    severity: 'medium',
+    source: 'Wazuh Fixture',
+    actor: 'unknown@northwind.lab',
+  },
+  {
+    id: 'tl-4',
+    at: '2026-11-26T11:18:00Z',
+    title: 'Rare outbound destination',
+    severity: 'critical',
+    source: 'Sysmon',
+    actor: 'svc-backup@northwind.lab',
+  },
+];
 export const demoPlaybooks = [
   {
     id: 'demo-pb-1',

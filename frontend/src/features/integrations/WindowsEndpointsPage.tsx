@@ -17,6 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { demoWindowsEndpoints } from '@/data/demoData';
 import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
@@ -36,10 +37,21 @@ export function WindowsEndpointsPage() {
   const { tokens } = useAuth();
   const { enabled: demoEnabled } = useDemoMode();
   const query = useQuery({
+    enabled: !demoEnabled,
     queryKey: ['phase6', 'windows-endpoints'],
     queryFn: () => api.windowsEndpoints(tokens),
   });
-  const items = query.data?.items ?? [];
+  const items = demoEnabled
+    ? demoWindowsEndpoints.map((e) => ({
+        asset_id: e.id,
+        hostname: e.hostname,
+        source: 'synthetic',
+        data_class: 'demo',
+        last_event_at: e.lastSeen,
+        event_count: e.status === 'offline' ? 0 : 24,
+        telemetry_status: e.telemetry,
+      }))
+    : (query.data?.items ?? []);
 
   return (
     <>

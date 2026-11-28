@@ -21,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { demoIdentityRiskProfiles } from '@/data/demoData';
 import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type { AnalyticsOperationResult } from '@/types/api';
@@ -101,6 +102,7 @@ export function IdentityRiskOverviewPage() {
   const { enabled: demoEnabled } = useDemoMode();
 
   const query = useQuery({
+    enabled: !demoEnabled,
     queryKey: ['phase7', 'identity-risk-overview', filters, cursor],
     queryFn: () =>
       api.identityRiskOverview(tokens, {
@@ -118,7 +120,28 @@ export function IdentityRiskOverviewPage() {
     },
   });
 
-  const items = query.data?.items ?? [];
+  const items = demoEnabled
+    ? demoIdentityRiskProfiles.map((r) => ({
+        identity_id: r.identityId,
+        identity_name: r.identity,
+        score: r.score,
+        category:
+          r.level === 'critical'
+            ? 'Critical'
+            : r.level === 'high'
+              ? 'High'
+              : r.level === 'medium'
+                ? 'Elevated'
+                : 'Low',
+        status: 'observed',
+        sufficiency: 'strong',
+        top_indicators: r.suspiciousLogins
+          ? ['suspicious_logins', 'privileged_access']
+          : ['baseline'],
+        data_class: 'demo',
+        calculated_at: r.lastSeen,
+      }))
+    : (query.data?.items ?? []);
   const limitations = unique([
     ...(query.data?.limitations ?? []),
     ...(recalculateMutation.data?.limitations ?? []),

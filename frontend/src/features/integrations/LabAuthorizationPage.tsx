@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { demoLabAuthorizations } from '@/data/demoData';
 import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type { LabSourceType } from '@/types/api';
@@ -65,10 +66,12 @@ export function LabAuthorizationPage() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const statusQuery = useQuery({
+    enabled: !demoEnabled,
     queryKey: ['phase6', 'lab', 'status'],
     queryFn: () => api.labStatus(tokens),
   });
   const authorizationsQuery = useQuery({
+    enabled: !demoEnabled,
     queryKey: ['phase6', 'lab', 'authorizations'],
     queryFn: () => api.labAuthorizations(tokens),
   });
@@ -127,7 +130,15 @@ export function LabAuthorizationPage() {
   };
 
   const queryError = statusQuery.error ?? authorizationsQuery.error;
-  const items = authorizationsQuery.data?.items ?? [];
+  const items = demoEnabled
+    ? demoLabAuthorizations.map((l) => ({
+        id: l.id,
+        lab_name: l.lab_name,
+        status: l.status,
+        is_current: true,
+        expires_at: l.expires,
+      }))
+    : (authorizationsQuery.data?.items ?? []);
 
   return (
     <>
