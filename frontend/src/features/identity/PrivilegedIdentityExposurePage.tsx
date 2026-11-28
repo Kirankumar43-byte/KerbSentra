@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
 function errorMessage(error: unknown): string {
@@ -54,6 +56,7 @@ export function PrivilegedIdentityExposurePage() {
   const { tokens } = useAuth();
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [cursor, setCursor] = useState<string | null>(null);
+  const { enabled: demoEnabled } = useDemoMode();
 
   const query = useQuery({
     queryKey: ['phase7', 'privilege-exposure', verifiedOnly, cursor],
@@ -69,6 +72,7 @@ export function PrivilegedIdentityExposurePage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Privileged Identity Exposure"
         description="Privilege status and tier are shown only when supported by stored evidence; unsupported cases remain unknown."

@@ -8,7 +8,7 @@ test('renders the public homepage with console access and platform sections', as
   ).toBeVisible();
   await expect(
     page.getByText(
-      'KerbSentra is an AI-assisted security operations and identity threat intelligence platform designed to monitor, investigate, and understand enterprise security threats.',
+      'KERBSENTRA is an identity threat intelligence and AI-assisted security operations platform designed to correlate security evidence, uncover identity risks and help security teams investigate threats with confidence.',
     ),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open Security Console' })).toHaveAttribute(
@@ -20,6 +20,10 @@ test('renders the public homepage with console access and platform sections', as
   for (const section of ['platform', 'features', 'intelligence', 'architecture', 'about']) {
     await expect(page.locator(`#${section}`)).toHaveCount(1);
   }
+  await expect(page.getByRole('link', { name: 'View Demo Environment' })).toHaveAttribute(
+    'href',
+    '/demo',
+  );
   await expect(page.getByText('Demo data · fictional values')).toBeVisible();
 });
 
@@ -37,8 +41,8 @@ test('switches between dark and light SOC themes and persists the choice', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   const darkState = await readTheme();
-  expect(darkState.canvas).toBe('#070b14');
-  expect(darkState.meta).toBe('#070b14');
+  expect(darkState.canvas).toBe('#050914');
+  expect(darkState.meta).toBe('#050914');
 
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -54,8 +58,8 @@ test('switches between dark and light SOC themes and persists the choice', async
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect((await readTheme()).meta).toBe('#070b14');
-  await expect(page.locator('body')).toHaveCSS('color', 'rgb(226, 232, 240)');
+  expect((await readTheme()).meta).toBe('#050914');
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(241, 245, 249)');
 });
 
 test('honors reduced motion for decorative card animation', async ({ page }) => {
@@ -79,6 +83,7 @@ test('renders the synthetic demo workspace with explicit demo labeling', async (
   await expect(page.getByText('northwind.lab', { exact: false }).first()).toBeVisible();
   await expect(page.getByRole('table', { name: 'Demo identity records' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Synthetic security events' })).toBeVisible();
+  await expect(page.getByText(/Synthetic data\. Not live telemetry\./i).first()).toBeVisible();
 });
 
 test('keeps public navigation usable at mobile, tablet, and desktop widths', async ({ page }) => {
@@ -132,7 +137,7 @@ test('shows a safe sign-in error when an authentication security control is unav
 
   await page.getByRole('textbox', { name: 'Email' }).fill('analyst@lab.local');
   await page.getByRole('textbox', { name: 'Password', exact: true }).fill('wrong-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
   const error = page.getByTestId('login-error');
   await expect(error).toContainText(

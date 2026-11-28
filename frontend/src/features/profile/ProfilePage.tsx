@@ -2,16 +2,19 @@ import { useQuery } from '@tanstack/react-query';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 
 import { ErrorState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MfaEnrollment } from '@/features/auth/MfaEnrollment';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
 export function ProfilePage() {
   const { tokens, user } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const profileQuery = useQuery({
     queryKey: ['auth', 'me'],
     queryFn: () => api.me(tokens),
@@ -21,6 +24,7 @@ export function ProfilePage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Operator profile"
         description="Current operator identity and permissions as reported by the authentication API."

@@ -3,6 +3,7 @@ import { RefreshCw, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type {
   AISubjectType,
@@ -59,6 +61,7 @@ export function AIInvestigationPage() {
   const canRead = permissions.includes('ai.read');
   const canInvoke = permissions.includes('ai.invoke');
   const canConfigure = permissions.includes('ai.configure');
+  const { enabled: demoEnabled } = useDemoMode();
 
   const [subjectType, setSubjectType] = useState<AISubjectType>('identity');
   const [subjectId, setSubjectId] = useState('');
@@ -179,6 +182,7 @@ export function AIInvestigationPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="AI Investigations"
         description="Optional model-generated explanations over stored investigation context. AI output is never evidence and never performs a response action."

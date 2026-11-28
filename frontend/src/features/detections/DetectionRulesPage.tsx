@@ -3,6 +3,7 @@ import { Play, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type { DetectionRuleView, ReplayResponse, RuleTestRunResponse, Severity } from '@/types/api';
 
@@ -133,6 +135,7 @@ export function DetectionRulesPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [tests, setTests] = useState<RuleTestRunResponse | null>(null);
   const [replayResult, setReplayResult] = useState<ReplayResponse | null>(null);
+  const { enabled: demoEnabled } = useDemoMode();
 
   const rulesQuery = useQuery({
     queryKey: ['detections', 'rules'],
@@ -254,6 +257,7 @@ export function DetectionRulesPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Detection rules"
         description="Rule catalog, fixture results, and bounded replay over stored normalized events. All findings are deterministic signals, not confirmed incidents."

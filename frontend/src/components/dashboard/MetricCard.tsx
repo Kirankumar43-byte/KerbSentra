@@ -5,13 +5,15 @@ import { Sparkline } from '@/components/dashboard/Sparkline';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
-type Tone = 'cyan' | 'blue' | 'amber' | 'green';
+type Tone = 'cyan' | 'blue' | 'amber' | 'green' | 'red' | 'violet';
 
 const toneClasses: Record<Tone, string> = {
   cyan: 'text-brand-cyan ring-brand-cyan/20 bg-brand-cyan/10',
   blue: 'text-brand-blue ring-brand-blue/20 bg-brand-blue/10',
   amber: 'text-warning ring-warning/20 bg-warning/10',
   green: 'text-success ring-success/20 bg-success/10',
+  red: 'text-critical ring-critical/20 bg-critical/10',
+  violet: 'text-brand-violet ring-brand-violet/20 bg-brand-violet/10',
 };
 
 interface MetricCardProps {

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { demoIntegrations } from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import type { IntegrationKind } from '@/types/api';
@@ -36,6 +39,7 @@ function formatTimestamp(value: string | null): string {
 
 export function IntegrationsPage() {
   const { tokens, user } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const queryClient = useQueryClient();
   const [sourceName, setSourceName] = useState('fixture-wazuh-lab');
   const [resultMessage, setResultMessage] = useState<string | null>(null);
@@ -44,6 +48,7 @@ export function IntegrationsPage() {
   const statusesQuery = useQuery({
     queryKey: ['phase6', 'integrations', 'status'],
     queryFn: () => api.integrationStatuses(tokens),
+    enabled: !demoEnabled,
   });
 
   const invalidate = () => {
@@ -77,28 +82,46 @@ export function IntegrationsPage() {
   });
 
   const mutationError = validate.error ?? sync.error ?? ingest.error;
-  const items = statusesQuery.data?.items ?? [];
+  const items = demoEnabled
+    ? demoIntegrations.map((i) => ({
+        id: i.id,
+        name: i.kind.replace(/_/g, ' '),
+        kind: i.kind as IntegrationKind,
+        mode: i.mode,
+        status: i.status,
+        last_sync_at: i.last_sync,
+        validation_status: i.detail,
+      }))
+    : (statusesQuery.data?.items ?? []);
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Integrations"
         description="Backend-backed Wazuh and directory status. Fixture mode is clearly labeled and never proves a live connection."
         actions={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void statusesQuery.refetch()}
-            disabled={statusesQuery.isFetching}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh status
-          </Button>
+          <div className="flex gap-2">
+            <Badge variant={demoEnabled ? 'warning' : 'neutral'}>
+              {demoEnabled ? 'Demo data' : 'API-backed'}
+            </Badge>
+            {!demoEnabled ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void statusesQuery.refetch()}
+                disabled={statusesQuery.isFetching}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Refresh status
+              </Button>
+            ) : null}
+          </div>
         }
       />
 
-      {statusesQuery.error ? (
+      {!demoEnabled && statusesQuery.error ? (
         <ErrorState
           message={errorMessage(statusesQuery.error)}
           onRetry={() => void statusesQuery.refetch()}
@@ -120,7 +143,7 @@ export function IntegrationsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {statusesQuery.isPending ? (
+          {!demoEnabled && statusesQuery.isPending ? (
             <div className="space-y-2">
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
@@ -165,7 +188,7 @@ export function IntegrationsPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            disabled={!canWrite || validate.isPending}
+                            disabled={demoEnabled || !canWrite || validate.isPending}
                             onClick={() => validate.mutate(item.kind)}
                           >
                             Validate
@@ -174,7 +197,7 @@ export function IntegrationsPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            disabled={!canSync || sync.isPending}
+                            disabled={demoEnabled || !canSync || sync.isPending}
                             onClick={() => sync.mutate(item.kind)}
                           >
                             Sync

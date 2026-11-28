@@ -4,6 +4,8 @@ import { useState } from 'react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { PageHeader } from '@/components/common/PageHeader';
+import { DemoBanner } from '@/components/common/DemoBanner';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,10 +37,12 @@ function formatTimestamp(value: string | null): string {
 
 export function IdentityInventoryPage() {
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const [source, setSource] = useState('');
   const [kind, setKind] = useState('');
   const [cursor, setCursor] = useState<string | null>(null);
   const query = useQuery({
+    enabled: !demoEnabled,
     queryKey: ['phase6', 'identities', source, kind, cursor],
     queryFn: () =>
       api.identities(tokens, {
@@ -48,10 +52,33 @@ export function IdentityInventoryPage() {
         cursor,
       }),
   });
-  const items = query.data?.items ?? [];
+  const demoItems = demoEnabled
+    ? [
+        {
+          id: 'demo-id-001',
+          normalized_name: 'svc-backup@northwind.lab',
+          kind: 'service_account',
+          source: 'directory',
+          privilege_tier: 'high',
+          observation_count: 14,
+          last_seen_at: '2026-11-26T12:18:00Z',
+        },
+        {
+          id: 'demo-id-002',
+          normalized_name: 'a.morgan@northwind.lab',
+          kind: 'user',
+          source: 'directory',
+          privilege_tier: 'standard',
+          observation_count: 7,
+          last_seen_at: '2026-11-26T12:14:00Z',
+        },
+      ]
+    : null;
+  const items = (demoItems ?? query.data?.items ?? []) as Array<Record<string, unknown>>;
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Identity Inventory"
         description="Directory-synchronized and event-derived identities returned by the identity API."
@@ -137,19 +164,55 @@ export function IdentityInventoryPage() {
                 </TableHeader>
                 <TableBody>
                   {items.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium">{item.normalized_name}</TableCell>
-                      <TableCell>{item.kind}</TableCell>
-                      <TableCell>{item.source}</TableCell>
+                    <TableRow
+                      key={
+                        typeof item['id'] === 'string' || typeof item['id'] === 'number'
+                          ? String(item['id'])
+                          : ''
+                      }
+                    >
+                      <TableCell className="font-medium">
+                        {typeof item['normalized_name'] === 'string' ||
+                        typeof item['normalized_name'] === 'number'
+                          ? String(item['normalized_name'])
+                          : ''}
+                      </TableCell>
                       <TableCell>
-                        <Badge variant={item.data_class === 'lab_live' ? 'success' : 'warning'}>
-                          {item.data_class}
+                        {typeof item['kind'] === 'string' || typeof item['kind'] === 'number'
+                          ? String(item['kind'])
+                          : ''}
+                      </TableCell>
+                      <TableCell>
+                        {typeof item['source'] === 'string' || typeof item['source'] === 'number'
+                          ? String(item['source'])
+                          : ''}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            (typeof item['data_class'] === 'string' ||
+                            typeof item['data_class'] === 'number'
+                              ? String(item['data_class'])
+                              : '') === 'lab_live'
+                              ? 'success'
+                              : 'warning'
+                          }
+                        >
+                          {typeof item['data_class'] === 'string' ||
+                          typeof item['data_class'] === 'number'
+                            ? String(item['data_class'])
+                            : ''}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-slate-400">
-                        {formatTimestamp(item.last_seen_at)}
+                        {formatTimestamp((item['last_seen_at'] as string | null) ?? null)}
                       </TableCell>
-                      <TableCell>{item.observation_count}</TableCell>
+                      <TableCell>
+                        {typeof item['observation_count'] === 'string' ||
+                        typeof item['observation_count'] === 'number'
+                          ? String(item['observation_count'])
+                          : ''}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

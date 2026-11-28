@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
 function errorMessage(error: unknown): string {
@@ -80,6 +82,7 @@ function unique(values: string[]): string[] {
 export function IdentityInvestigationPage() {
   const { identityId } = useParams<{ identityId: string }>();
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
 
   const query = useQuery({
     queryKey: ['phase7', 'identity-investigation', identityId],
@@ -111,6 +114,7 @@ export function IdentityInvestigationPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Identity Investigation"
         description="Stored risk, correlations, reconstructed timeline, statistical anomalies, and privilege evidence for one identity."

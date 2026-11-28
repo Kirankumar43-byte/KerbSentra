@@ -14,33 +14,33 @@ import {
 } from '@/components/ui/dialog';
 
 const links = [
-  { label: 'Home', href: '#home' },
   { label: 'Platform', href: '#platform' },
-  { label: 'Features', href: '#features' },
-  { label: 'Threat Intelligence', href: '#intelligence' },
+  { label: 'How It Works', href: '#workflow' },
+  { label: 'Capabilities', href: '#features' },
+  { label: 'SOC Preview', href: '#preview' },
   { label: 'Architecture', href: '#architecture' },
-  { label: 'About', href: '#about' },
+  { label: 'Demo', href: '#demo' },
 ];
 
 export function PublicNavbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-700/60 bg-canvas/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-ink-700/50 bg-canvas/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="KERBSENTRA home">
           <span className="text-brand-cyan">
             <BrandMark className="h-8 w-8" />
           </span>
-          <span className="text-sm font-bold tracking-[0.2em] text-slate-100">KERBSENTRA</span>
+          <span className="text-sm font-bold tracking-[0.22em] text-slate-100">KERBSENTRA</span>
         </Link>
 
-        <nav aria-label="Public navigation" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Public navigation" className="hidden items-center gap-5 xl:flex">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-xs font-medium text-slate-400 transition-colors hover:text-brand-cyan"
+              className="text-xs font-medium tracking-wide text-slate-400 transition-colors hover:text-brand-cyan"
             >
               {link.label}
             </a>
@@ -76,7 +76,7 @@ export function PublicNavbar() {
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Navigation</DialogTitle>
-            <DialogDescription>KERBSENTRA platform sections and console access.</DialogDescription>
+            <DialogDescription>Explore KERBSENTRA sections or open the console.</DialogDescription>
           </DialogHeader>
           <nav aria-label="Mobile public navigation" className="grid gap-1">
             {links.map((link) => (

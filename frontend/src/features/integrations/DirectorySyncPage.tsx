@@ -2,12 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
 function errorMessage(error: unknown): string {
@@ -18,6 +20,7 @@ export function DirectorySyncPage() {
   const { tokens, user } = useAuth();
   const queryClient = useQueryClient();
   const canSync = Boolean(user?.permissions.includes('integrations.sync'));
+  const { enabled: demoEnabled } = useDemoMode();
   const statusesQuery = useQuery({
     queryKey: ['phase6', 'integrations', 'status'],
     queryFn: () => api.integrationStatuses(tokens),
@@ -34,6 +37,7 @@ export function DirectorySyncPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Directory Sync"
         description="Reconcile the labeled directory fixture into the identity and asset inventory through the backend API."

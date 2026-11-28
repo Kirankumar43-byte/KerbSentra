@@ -3,6 +3,7 @@ import { RefreshCw, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type { LabSourceType } from '@/types/api';
 
@@ -47,6 +49,7 @@ function formatTimestamp(value: string): string {
 
 export function LabAuthorizationPage() {
   const { tokens, user } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const queryClient = useQueryClient();
   const canAuthorize = Boolean(user?.permissions.includes('lab.authorize'));
   const [labName, setLabName] = useState('');
@@ -128,6 +131,7 @@ export function LabAuthorizationPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Lab Authorization"
         description="Record explicit, time-bounded authorization for isolated lab telemetry. Lab-live ingestion is blocked until a current authorization exists."

@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, RefreshCw, Server, XCircle } from 'lucide-react';
 
 import { ErrorState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +24,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function SystemHealthPage() {
+  const { enabled: demoEnabled } = useDemoMode();
   const healthQuery = useQuery({
     queryKey: ['system', 'health'],
     queryFn: () => api.health(),
@@ -40,6 +43,7 @@ export function SystemHealthPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="System health"
         description="Liveness and readiness responses from the KERBSENTRA API. Values refresh every 30 seconds."

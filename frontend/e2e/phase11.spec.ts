@@ -42,7 +42,7 @@ test('completes a seeded MFA challenge before establishing a session', async ({ 
 
   await page.getByLabel('Email').fill('analyst@lab.local');
   await page.locator('#password').fill('fixture-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'Multi-factor verification' })).toBeVisible();
   await page.getByLabel('Authenticator code').fill('123456');
@@ -62,7 +62,7 @@ test('shows a stable error for a rejected MFA code', async ({ page }) => {
 
   await page.getByLabel('Email').fill('analyst@lab.local');
   await page.locator('#password').fill('fixture-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('Authenticator code').fill('000000');
   await page.getByRole('button', { name: 'Verify and sign in' }).click();
 
@@ -81,7 +81,7 @@ test('accepts a recovery code as the second factor', async ({ page }) => {
 
   await page.getByLabel('Email').fill('analyst@lab.local');
   await page.locator('#password').fill('fixture-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('Verification method').selectOption('recovery_code');
   await page.getByLabel('Recovery code').fill('RECOVERY-FIXTURE-1');
   await page.getByRole('button', { name: 'Verify and sign in' }).click();

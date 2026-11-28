@@ -39,7 +39,7 @@ describe('LoginForm', () => {
     expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
 
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
     expect(await screen.findByText('Email is required')).toBeInTheDocument();
     expect(screen.getByText('Password is required')).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('LoginForm', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Email' }), 'analyst@lab.local');
     await user.type(screen.getByLabelText('Password'), 'wrong-password');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
     expect(await screen.findByTestId('login-error')).toHaveTextContent(
       'Email or password was not accepted.',
@@ -70,7 +70,7 @@ describe('LoginForm', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Email' }), 'analyst@lab.local');
     await user.type(screen.getByLabelText('Password'), 'correct-password');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
     await waitFor(() => {
       expect(loginMock).toHaveBeenCalledWith('analyst@lab.local', 'correct-password');
@@ -93,7 +93,7 @@ describe('LoginForm', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Email' }), 'analyst@lab.local');
     await user.type(screen.getByLabelText('Password'), 'wrong-password');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
     const error = await screen.findByTestId('login-error');
     expect(error).toHaveTextContent(

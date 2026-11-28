@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Radio, RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { demoEvents } from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 
@@ -53,6 +56,7 @@ function dataClassVariant(dataClass: string): 'success' | 'warning' | 'neutral' 
 
 export function LiveEventsPage() {
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const [draft, setDraft] = useState<Filters>(emptyFilters);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -67,6 +71,7 @@ export function LiveEventsPage() {
         identityName: filters.identityName || undefined,
         eventCode: filters.eventCode || undefined,
       }),
+    enabled: !demoEnabled,
     refetchInterval: 15000,
   });
 
@@ -86,18 +91,34 @@ export function LiveEventsPage() {
     setCursor(null);
   };
 
-  const events = eventsQuery.data?.items ?? [];
+  const liveEvents = eventsQuery.data?.items ?? [];
   const nextCursor = eventsQuery.data?.next_cursor ?? null;
+  const filteredDemo = demoEvents.filter((e) => {
+    if (filters.sourceName && !e.source.toLowerCase().includes(filters.sourceName.toLowerCase()))
+      return false;
+    if (
+      filters.identityName &&
+      !e.identity.toLowerCase().includes(filters.identityName.toLowerCase())
+    )
+      return false;
+    if (filters.eventCode && !e.eventId.includes(filters.eventCode)) return false;
+    return true;
+  });
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Live events"
-        description="Normalized telemetry returned by GET /api/v1/events. Every row comes from stored, authenticated intake; values refresh every 15 seconds."
+        description={
+          demoEnabled
+            ? 'Synthetic normalized telemetry for demonstration. No live intake is represented.'
+            : 'Normalized telemetry returned by GET /api/v1/events. Every row comes from stored, authenticated intake; values refresh every 15 seconds.'
+        }
         actions={
-          <Badge variant="neutral" className="gap-1.5">
+          <Badge variant={demoEnabled ? 'warning' : 'neutral'} className="gap-1.5">
             <Radio className="h-3.5 w-3.5" />
-            API-backed
+            {demoEnabled ? 'Demo data' : 'API-backed'}
           </Badge>
         }
       />
@@ -138,7 +159,7 @@ export function LiveEventsPage() {
                 placeholder="4624"
               />
             </label>
-            <Button type="submit" size="sm" disabled={eventsQuery.isFetching}>
+            <Button type="submit" size="sm" disabled={!demoEnabled && eventsQuery.isFetching}>
               Apply
             </Button>
             <Button type="button" size="sm" variant="outline" onClick={resetFilters}>
@@ -148,7 +169,7 @@ export function LiveEventsPage() {
         </CardHeader>
       </Card>
 
-      {eventsQuery.error ? (
+      {!demoEnabled && eventsQuery.error ? (
         <ErrorState
           message={errorMessage(eventsQuery.error)}
           onRetry={() => void eventsQuery.refetch()}
@@ -160,27 +181,73 @@ export function LiveEventsPage() {
           <div>
             <CardTitle>Event stream</CardTitle>
             <CardDescription>
-              Occurrence time is stored in UTC and rendered in the browser locale.
+              {demoEnabled
+                ? 'Synthetic events labeled as demo data. No live telemetry.'
+                : 'Occurrence time is stored in UTC and rendered in the browser locale.'}
             </CardDescription>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void eventsQuery.refetch()}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+          {!demoEnabled ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void eventsQuery.refetch()}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent className="space-y-4">
-          {eventsQuery.isPending ? (
+          {!demoEnabled && eventsQuery.isPending ? (
             <div className="space-y-2">
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
             </div>
-          ) : events.length === 0 ? (
+          ) : demoEnabled ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Observed</TableHead>
+                  <TableHead>Source</TableHead>
+                  <TableHead>Event</TableHead>
+                  <TableHead>Identity</TableHead>
+                  <TableHead>Endpoint</TableHead>
+                  <TableHead>Severity</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredDemo.map((event) => (
+                  <TableRow key={event.id}>
+                    <TableCell className="whitespace-nowrap text-xs">
+                      {formatTimestamp(event.observed_at)}
+                    </TableCell>
+                    <TableCell>{event.source}</TableCell>
+                    <TableCell>
+                      <div className="font-medium">{event.title}</div>
+                      <div className="text-xs text-slate-500">{event.eventId}</div>
+                    </TableCell>
+                    <TableCell>{event.identity}</TableCell>
+                    <TableCell>{event.endpoint}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          event.severity === 'critical' || event.severity === 'high'
+                            ? 'danger'
+                            : event.severity === 'medium'
+                              ? 'warning'
+                              : 'success'
+                        }
+                      >
+                        {event.severity}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : liveEvents.length === 0 ? (
             <UnavailableState
               title="No events returned"
               reason="This view shows only normalized events already stored by the ingestion API."
@@ -200,7 +267,7 @@ export function LiveEventsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {events.map((event) => (
+                {liveEvents.map((event) => (
                   <TableRow key={event.id}>
                     <TableCell className="whitespace-nowrap text-xs">
                       {formatTimestamp(event.occurred_at)}
@@ -227,8 +294,7 @@ export function LiveEventsPage() {
               </TableBody>
             </Table>
           )}
-
-          {nextCursor ? (
+          {!demoEnabled && nextCursor ? (
             <div className="flex justify-end">
               <Button
                 type="button"

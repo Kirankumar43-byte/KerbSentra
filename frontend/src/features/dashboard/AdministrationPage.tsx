@@ -3,6 +3,7 @@ import { RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import { formatApiError } from '@/lib/apiErrors';
 import type { SessionView, UserAdminView } from '@/types/api';
@@ -54,6 +56,7 @@ export function AdministrationPage() {
   const [resetReason, setResetReason] = useState('');
   const [resetRequireMfa, setResetRequireMfa] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const { enabled: demoEnabled } = useDemoMode();
 
   const usersQuery = useQuery({ queryKey: ['admin', 'users'], queryFn: () => api.users(tokens) });
   const sessionsQuery = useQuery({
@@ -129,6 +132,7 @@ export function AdministrationPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Administration"
         description="Operators, sessions, and audit records returned by the administration API."

@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type { AnalyticsOperationResult } from '@/types/api';
 
@@ -96,6 +98,7 @@ export function IdentityRiskOverviewPage() {
   const [draft, setDraft] = useState<Filters>(emptyFilters);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [cursor, setCursor] = useState<string | null>(null);
+  const { enabled: demoEnabled } = useDemoMode();
 
   const query = useQuery({
     queryKey: ['phase7', 'identity-risk-overview', filters, cursor],
@@ -138,6 +141,7 @@ export function IdentityRiskOverviewPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Identity Risk Overview"
         description="Evidence-backed risk snapshots derived from stored identity, event, alert, and correlation records."

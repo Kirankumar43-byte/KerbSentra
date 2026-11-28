@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { demoThreatIntelIndicators } from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import type { IntelEnrichResponse, IntelIndicatorQuery, IntelIndicatorType } from '@/types/api';
@@ -37,6 +40,7 @@ function formatConfidence(value: number | null): string {
 
 export function ThreatIntelPage() {
   const { tokens, user } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const queryClient = useQueryClient();
   const permissions = user?.permissions ?? [];
   const canRead = permissions.includes('intel.read');
@@ -51,17 +55,17 @@ export function ThreatIntelPage() {
   const statusQuery = useQuery({
     queryKey: ['phase10', 'intel', 'status'],
     queryFn: () => api.intelStatus(tokens),
-    enabled: canRead,
+    enabled: canRead && !demoEnabled,
   });
   const indicatorsQuery = useQuery({
     queryKey: ['phase10', 'intel', 'indicators'],
     queryFn: () => api.intelIndicators(tokens, { limit: 100 } satisfies IntelIndicatorQuery),
-    enabled: canRead,
+    enabled: canRead && !demoEnabled,
   });
   const detailQuery = useQuery({
     queryKey: ['phase10', 'intel', 'indicator', selectedIndicatorId],
     queryFn: () => api.intelIndicatorDetail(tokens, selectedIndicatorId ?? ''),
-    enabled: canRead && Boolean(selectedIndicatorId),
+    enabled: canRead && !demoEnabled && Boolean(selectedIndicatorId),
   });
 
   const enrich = useMutation({
@@ -87,8 +91,29 @@ export function ThreatIntelPage() {
     enrich.mutate();
   };
 
-  const status = statusQuery.data;
-  const indicators = indicatorsQuery.data?.items ?? [];
+  const status = demoEnabled
+    ? {
+        configured: false,
+        provider_state: 'not_configured',
+        provider: 'none',
+        cache_ttl_seconds: 0,
+        max_indicators: 0,
+        limitations: [
+          'Synthetic demo indicators shown. No live threat intelligence provider configured.',
+        ],
+      }
+    : statusQuery.data;
+  const indicators = demoEnabled
+    ? demoThreatIntelIndicators.map((i) => ({
+        id: i.id,
+        indicator_type: i.indicator_type,
+        indicator_value: i.indicator_value,
+        confidence: i.confidence === 'high' ? 0.9 : 0.6,
+        source: i.source,
+        last_seen_at: i.last_seen_at,
+        data_class: i.data_class,
+      }))
+    : (indicatorsQuery.data?.items ?? []);
   const limitations = Array.from(
     new Set([
       ...(status?.limitations ?? []),
@@ -102,12 +127,15 @@ export function ThreatIntelPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Threat intelligence"
         description="Optional provider-backed enrichment over validated indicators. With no provider configured, no indicator or reputation row is created and no reputation is inferred."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Badge variant="neutral">API-backed</Badge>
+            <Badge variant={demoEnabled ? 'warning' : 'neutral'}>
+              {demoEnabled ? 'Demo data' : 'API-backed'}
+            </Badge>
             <Badge variant="warning">Untrusted provider attribution</Badge>
           </div>
         }
@@ -138,7 +166,7 @@ export function ThreatIntelPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {statusQuery.isPending ? (
+              {!demoEnabled && statusQuery.isPending ? (
                 <Skeleton className="h-16 w-full" />
               ) : !status ? (
                 <UnavailableState
@@ -148,14 +176,22 @@ export function ThreatIntelPage() {
               ) : (
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge variant={status.configured ? 'success' : 'warning'}>
-                    {status.provider_state}
+                    {demoEnabled
+                      ? 'demo_indicators_only'
+                      : String((status as { provider_state?: string }).provider_state ?? 'unknown')}
                   </Badge>
                   <span className="text-sm text-slate-300">
-                    Provider: {status.provider || 'none'}
+                    Provider:{' '}
+                    {demoEnabled
+                      ? 'none (demo)'
+                      : String((status as { provider?: string }).provider ?? 'none')}
                   </span>
-                  <span className="text-xs text-slate-500">
-                    Cache TTL: {status.cache_ttl_seconds}s · Max indicators: {status.max_indicators}
-                  </span>
+                  {!demoEnabled ? (
+                    <span className="text-xs text-slate-500">
+                      Cache TTL: {status.cache_ttl_seconds}s � Max indicators:{' '}
+                      {status.max_indicators}
+                    </span>
+                  ) : null}
                 </div>
               )}
             </CardContent>
@@ -270,18 +306,20 @@ export function ThreatIntelPage() {
                     Active enrichments are shown in the detail view only.
                   </CardDescription>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void indicatorsQuery.refetch()}
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Refresh
-                </Button>
+                {!demoEnabled ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void indicatorsQuery.refetch()}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Refresh
+                  </Button>
+                ) : null}
               </CardHeader>
               <CardContent>
-                {indicatorsQuery.isPending ? (
+                {!demoEnabled && indicatorsQuery.isPending ? (
                   <Skeleton className="h-32 w-full" />
                 ) : indicators.length === 0 ? (
                   <UnavailableState
@@ -302,9 +340,37 @@ export function ThreatIntelPage() {
                       {indicators.map((indicator) => (
                         <TableRow key={indicator.id}>
                           <TableCell>{indicator.indicator_type}</TableCell>
-                          <TableCell className="font-mono text-xs">{indicator.value}</TableCell>
+                          <TableCell className="font-mono text-xs">
+                            {String(
+                              (indicator as unknown as { value?: string; indicator_value?: string })
+                                .value ??
+                                (
+                                  indicator as unknown as {
+                                    value?: string;
+                                    indicator_value?: string;
+                                  }
+                                ).indicator_value ??
+                                '',
+                            )}
+                          </TableCell>
                           <TableCell className="text-xs">
-                            {formatTimestamp(indicator.first_seen_at)}
+                            {formatTimestamp(
+                              String(
+                                (
+                                  indicator as unknown as {
+                                    first_seen_at?: string;
+                                    last_seen_at?: string;
+                                  }
+                                ).first_seen_at ??
+                                  (
+                                    indicator as unknown as {
+                                      first_seen_at?: string;
+                                      last_seen_at?: string;
+                                    }
+                                  ).last_seen_at ??
+                                  '',
+                              ),
+                            )}
                           </TableCell>
                           <TableCell>
                             <Button

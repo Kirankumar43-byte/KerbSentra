@@ -1,9 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
-import { Activity, CalendarClock, CircleAlert, ShieldCheck, Users } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  CalendarClock,
+  Eye,
+  Radar,
+  ShieldAlert,
+  ShieldCheck,
+  Siren,
+  UserX,
+  Users,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { EmptyState } from '@/components/common/EmptyState';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { ActivityTimeline } from '@/components/dashboard/ActivityTimeline';
@@ -23,7 +35,10 @@ import {
   demoEvents,
   demoIdentities,
   demoNetworkEdges,
+  demoOverviewMetrics,
   demoSessions,
+  demoSeverityDistribution,
+  demoTrend,
   demoUsers,
   type DemoSeverity,
 } from '@/data/demoData';
@@ -137,7 +152,7 @@ export function DashboardPage() {
   const sessions = demoEnabled ? demoSessions : (sessionsQuery.data ?? emptySessions);
   const auditEvents = demoEnabled ? demoAuditEvents : (auditQuery.data ?? emptyAuditEvents);
 
-  const metrics = useMemo(
+  const apiMetrics = useMemo(
     () => ({
       operators: users.length,
       mfaEnabled: users.filter((user) => user.mfa_enabled).length,
@@ -186,6 +201,7 @@ export function DashboardPage() {
   );
 
   const trendData = useMemo(() => {
+    if (demoEnabled) return demoTrend;
     const byDay = new Map<string, number>();
     for (const event of visibleChartEvents) {
       const day = event.timestamp.slice(0, 10);
@@ -194,18 +210,20 @@ export function DashboardPage() {
     return Array.from(byDay.entries())
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([day, count]) => ({ day, count }));
-  }, [visibleChartEvents]);
+  }, [demoEnabled, visibleChartEvents]);
 
   const severityDistribution = useMemo(
     () =>
-      severityLevels.map((severity) => ({
-        severity,
-        count: severityCounts[severity],
-        percentage: chartEvents.length
-          ? Math.round((severityCounts[severity] / chartEvents.length) * 100)
-          : 0,
-      })),
-    [chartEvents.length, severityCounts],
+      demoEnabled
+        ? demoSeverityDistribution
+        : severityLevels.map((severity) => ({
+            severity,
+            count: severityCounts[severity],
+            percentage: chartEvents.length
+              ? Math.round((severityCounts[severity] / chartEvents.length) * 100)
+              : 0,
+          })),
+    [chartEvents.length, demoEnabled, severityCounts],
   );
 
   const actorNames = useMemo(
@@ -238,6 +256,7 @@ export function DashboardPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Security overview"
         description={
@@ -260,28 +279,98 @@ export function DashboardPage() {
       <section aria-label="Platform metrics">
         {isLoading ? (
           <SkeletonLoader variant="cards" />
+        ) : demoEnabled ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                label: 'Security alerts',
+                value: demoOverviewMetrics.securityAlerts,
+                icon: Siren,
+                tone: 'amber' as const,
+              },
+              {
+                label: 'Critical alerts',
+                value: demoOverviewMetrics.criticalAlerts,
+                icon: ShieldAlert,
+                tone: 'red' as const,
+              },
+              {
+                label: 'Identity risk indicators',
+                value: demoOverviewMetrics.identityRiskIndicators,
+                icon: UserX,
+                tone: 'violet' as const,
+              },
+              {
+                label: 'Suspicious auth events',
+                value: demoOverviewMetrics.suspiciousAuthEvents,
+                icon: AlertTriangle,
+                tone: 'amber' as const,
+              },
+              {
+                label: 'Failed login patterns',
+                value: demoOverviewMetrics.failedLoginPatterns,
+                icon: Radar,
+                tone: 'blue' as const,
+              },
+              {
+                label: 'Detection activity',
+                value: demoOverviewMetrics.detectionActivity,
+                icon: ShieldCheck,
+                tone: 'cyan' as const,
+              },
+              {
+                label: 'Active investigations',
+                value: demoOverviewMetrics.activeInvestigations,
+                icon: Eye,
+                tone: 'violet' as const,
+              },
+              {
+                label: 'Healthy endpoints',
+                value: demoOverviewMetrics.endpointStatusHealthy,
+                icon: Activity,
+                tone: 'green' as const,
+              },
+            ].map((card, index) => (
+              <MetricCard
+                key={card.label}
+                enterDelay={index * 55}
+                label={card.label}
+                value={card.value}
+                icon={card.icon}
+                tone={card.tone}
+                animate
+                demoLabel
+                hint="Synthetic demonstration value."
+              />
+            ))}
+          </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { label: 'Operators', value: metrics.operators, icon: Users, tone: 'cyan' as const },
+              {
+                label: 'Operators',
+                value: apiMetrics.operators,
+                icon: Users,
+                tone: 'cyan' as const,
+              },
               {
                 label: 'MFA enabled',
-                value: metrics.mfaEnabled,
+                value: apiMetrics.mfaEnabled,
                 icon: ShieldCheck,
                 tone: 'green' as const,
               },
               {
                 label: 'Unrevoked sessions',
-                value: metrics.openSessions,
+                value: apiMetrics.openSessions,
                 icon: CalendarClock,
                 tone: 'blue' as const,
               },
               {
                 label: 'Audit events shown',
-                value: metrics.auditEvents,
-                icon: CircleAlert,
+                value: apiMetrics.auditEvents,
+                icon: Activity,
                 tone: 'amber' as const,
-                trend: trendData.map((point) => point.count),
+                trend: trendData.map((p) => p.count),
               },
             ].map((card, index) => (
               <MetricCard
@@ -292,9 +381,7 @@ export function DashboardPage() {
                 icon={card.icon}
                 tone={card.tone}
                 trend={'trend' in card ? card.trend : undefined}
-                animate={demoEnabled}
-                demoLabel={demoEnabled}
-                hint={demoEnabled ? 'Synthetic demonstration value.' : undefined}
+                hint="Value derived from authenticated API records."
               />
             ))}
           </div>

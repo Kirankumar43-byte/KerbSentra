@@ -9,7 +9,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-ink-700 bg-ink-950/40 p-6 text-center">
+    <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-ink-700/80 bg-ink-950/30 p-6 text-center">
       <span className="grid h-10 w-10 place-items-center rounded-full bg-ink-800 text-slate-400">
         <SearchX className="h-5 w-5" aria-hidden="true" />
       </span>

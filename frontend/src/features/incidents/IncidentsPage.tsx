@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { demoIncidents } from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import type { IncidentQuery, IncidentSeverity, IncidentStatus } from '@/types/api';
@@ -50,6 +53,7 @@ function severityVariant(severity: IncidentSeverity): 'neutral' | 'warning' | 'd
 
 export function IncidentsPage() {
   const { tokens, user } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const canWrite = user?.permissions.includes('incidents.write') ?? false;
@@ -65,6 +69,7 @@ export function IncidentsPage() {
   const incidentsQuery = useQuery({
     queryKey: ['phase9', 'incidents', filters, cursor],
     queryFn: () => api.incidents(tokens, { ...filters, cursor }),
+    enabled: !demoEnabled,
   });
 
   const createMutation = useMutation({
@@ -83,7 +88,27 @@ export function IncidentsPage() {
     },
   });
 
-  const incidents = incidentsQuery.data?.items ?? [];
+  const liveIncidents = incidentsQuery.data?.items ?? [];
+  const demoIncidentItems: {
+    id: string;
+    title: string;
+    severity: IncidentSeverity;
+    status: IncidentStatus;
+    evidence_count: number;
+    created_at: string;
+  }[] = demoIncidents
+    .filter((i) => !filters.status || i.status === filters.status)
+    .filter((i) => !filters.severity || i.severity === filters.severity)
+    .map((i) => ({
+      id: i.id,
+      title: i.title,
+      severity: i.severity,
+      status:
+        i.status === 'open' ? 'new' : i.status === 'contained' ? 'contained_simulated' : 'closed',
+      evidence_count: 3,
+      created_at: i.observed_at,
+    }));
+  const incidents = demoEnabled ? demoIncidentItems : liveIncidents;
   const mutationError = createMutation.error;
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
@@ -113,10 +138,15 @@ export function IncidentsPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Incidents"
         description="Track investigations from alerts or normalized events, preserve evidence custody, and coordinate simulation-only response approvals."
-        actions={<Badge variant="neutral">API-backed</Badge>}
+        actions={
+          <Badge variant={demoEnabled ? 'warning' : 'neutral'}>
+            {demoEnabled ? 'Demo data' : 'API-backed'}
+          </Badge>
+        }
       />
 
       {canWrite ? (
@@ -234,7 +264,7 @@ export function IncidentsPage() {
         </CardHeader>
       </Card>
 
-      {incidentsQuery.error ? (
+      {!demoEnabled && incidentsQuery.error ? (
         <ErrorState
           message={errorMessage(incidentsQuery.error)}
           onRetry={() => void incidentsQuery.refetch()}
@@ -250,7 +280,7 @@ export function IncidentsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {incidentsQuery.isPending ? (
+          {!demoEnabled && incidentsQuery.isPending ? (
             <div className="space-y-2">
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
@@ -295,9 +325,10 @@ export function IncidentsPage() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        onClick={() => void navigate(`/incidents/${incident.id}`)}
+                        onClick={() => !demoEnabled && void navigate(`/incidents/${incident.id}`)}
+                        disabled={demoEnabled}
                       >
-                        Inspect
+                        {demoEnabled ? 'Demo record' : 'Inspect'}
                       </Button>
                     </TableCell>
                   </TableRow>

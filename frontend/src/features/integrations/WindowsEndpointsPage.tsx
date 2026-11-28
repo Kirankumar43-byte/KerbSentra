@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
 function errorMessage(error: unknown): string {
@@ -32,6 +34,7 @@ function formatTimestamp(value: string | null): string {
 
 export function WindowsEndpointsPage() {
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const query = useQuery({
     queryKey: ['phase6', 'windows-endpoints'],
     queryFn: () => api.windowsEndpoints(tokens),
@@ -40,6 +43,7 @@ export function WindowsEndpointsPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Windows Endpoints"
         description="Windows assets and associated telemetry derived from backend inventory and normalized events."

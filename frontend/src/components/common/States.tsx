@@ -11,7 +11,7 @@ interface ErrorStateProps {
 
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
-    <Alert className="flex flex-col gap-3 border-red-500/30 bg-red-500/5 text-red-200 sm:flex-row sm:items-center sm:justify-between">
+    <Alert className="flex flex-col gap-3 border-red-500/30 bg-red-500/10 text-red-200 sm:flex-row sm:items-center sm:justify-between">
       <span className="flex items-center gap-2">
         <AlertTriangle className="h-4 w-4 shrink-0" />
         {message}

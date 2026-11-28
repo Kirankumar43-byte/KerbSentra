@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type {
   EvidenceUploadPayload,
@@ -101,6 +103,7 @@ export function IncidentDetailPage() {
   const canRequest = user?.permissions.includes('response.request') ?? false;
   const canApprove = user?.permissions.includes('response.approve') ?? false;
   const canExecute = user?.permissions.includes('response.execute') ?? false;
+  const { enabled: demoEnabled } = useDemoMode();
 
   const [transitionStatus, setTransitionStatus] = useState<IncidentStatus>('investigating');
   const [transitionSummary, setTransitionSummary] = useState('');
@@ -341,6 +344,7 @@ export function IncidentDetailPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title={incident.title}
         description={`Incident ${incident.id} · opened ${formatTimestamp(incident.created_at)}`}

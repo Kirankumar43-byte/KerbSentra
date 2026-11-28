@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-export type SparklineTone = 'cyan' | 'blue' | 'amber' | 'green' | 'red';
+export type SparklineTone = 'cyan' | 'blue' | 'amber' | 'green' | 'red' | 'violet';
 
 const toneClasses: Record<SparklineTone, string> = {
   cyan: 'text-brand-cyan',
@@ -8,6 +8,7 @@ const toneClasses: Record<SparklineTone, string> = {
   amber: 'text-warning',
   green: 'text-success',
   red: 'text-critical',
+  violet: 'text-brand-violet',
 };
 
 interface SparklineProps {

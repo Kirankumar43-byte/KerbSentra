@@ -585,14 +585,185 @@ interface DemoStatistic {
   label: string;
   value: number;
   suffix?: string;
-  tone: 'cyan' | 'blue' | 'amber' | 'green';
+  tone: 'cyan' | 'blue' | 'amber' | 'green' | 'red' | 'violet';
 }
 
 export const demoStatistics: DemoStatistic[] = [
   { label: 'Security Events Monitored', value: 18420, tone: 'cyan' },
   { label: 'Detection Rules', value: 31, tone: 'blue' },
-  { label: 'Investigations', value: 128, tone: 'cyan' },
+  { label: 'Investigations', value: 128, tone: 'violet' },
   { label: 'Identity Assets', value: 486, tone: 'blue' },
   { label: 'Risky Accounts', value: 12, tone: 'amber' },
   { label: 'Threat Coverage', value: 78, suffix: '%', tone: 'green' },
+];
+
+export const demoOverviewMetrics = {
+  securityAlerts: 24,
+  criticalAlerts: 6,
+  identityRiskIndicators: 18,
+  suspiciousAuthEvents: 42,
+  failedLoginPatterns: 9,
+  detectionActivity: 31,
+  activeInvestigations: 5,
+  endpointStatusHealthy: 12,
+  integrationHealth: 86,
+  recentSecurityEvents: 18420,
+  incidentResponseOpen: 3,
+};
+
+export const demoTrend = [
+  { day: '2026-11-20', count: 18 },
+  { day: '2026-11-21', count: 26 },
+  { day: '2026-11-22', count: 21 },
+  { day: '2026-11-23', count: 34 },
+  { day: '2026-11-24', count: 29 },
+  { day: '2026-11-25', count: 41 },
+  { day: '2026-11-26', count: 37 },
+];
+
+export const demoSeverityDistribution = [
+  { severity: 'critical' as DemoSeverity, count: 6, percentage: 25 },
+  { severity: 'high' as DemoSeverity, count: 8, percentage: 33 },
+  { severity: 'medium' as DemoSeverity, count: 7, percentage: 29 },
+  { severity: 'low' as DemoSeverity, count: 3, percentage: 13 },
+];
+
+export const demoIntegrations = [
+  {
+    id: 'demo-int-1',
+    kind: 'windows_security',
+    mode: 'fixture',
+    status: 'healthy',
+    last_sync: '2026-11-26T12:20:00Z',
+    detail: 'Synthetic fixture feed',
+  },
+  {
+    id: 'demo-int-2',
+    kind: 'sysmon',
+    mode: 'fixture',
+    status: 'healthy',
+    last_sync: '2026-11-26T12:18:00Z',
+    detail: 'Synthetic fixture feed',
+  },
+  {
+    id: 'demo-int-3',
+    kind: 'directory',
+    mode: 'fixture',
+    status: 'degraded',
+    last_sync: '2026-11-26T11:42:00Z',
+    detail: 'Demo sync delay',
+  },
+  {
+    id: 'demo-int-4',
+    kind: 'threat_intel',
+    mode: 'disabled',
+    status: 'not_configured',
+    last_sync: null,
+    detail: 'Configuration required',
+  },
+];
+
+export const demoRules = [
+  {
+    id: 'demo-rule-1',
+    key: 'KS-WIN-4732-PRIVGROUP',
+    title: 'Privileged group modification',
+    severity: 'high',
+    status: 'active',
+    source_type: 'native',
+    updated_at: '2026-11-26T10:00:00Z',
+  },
+  {
+    id: 'demo-rule-2',
+    key: 'KS-SYSMON-001-PROC',
+    title: 'Suspicious child process',
+    severity: 'medium',
+    status: 'active',
+    source_type: 'native',
+    updated_at: '2026-11-26T09:30:00Z',
+  },
+  {
+    id: 'demo-rule-3',
+    key: 'KS-WIN-4625-SPRAY',
+    title: 'Password spray pattern',
+    severity: 'medium',
+    status: 'active',
+    source_type: 'native',
+    updated_at: '2026-11-25T16:20:00Z',
+  },
+];
+
+export const demoCoverage = {
+  total_rules: 31,
+  active_rules: 28,
+  categories: [
+    { category: 'Credential Access', rules: 8, coverage: 82 },
+    { category: 'Privilege Escalation', rules: 6, coverage: 76 },
+    { category: 'Persistence', rules: 5, coverage: 71 },
+    { category: 'Lateral Movement', rules: 4, coverage: 64 },
+  ],
+};
+
+export const demoThreatIntelIndicators = [
+  {
+    id: 'demo-ti-1',
+    indicator_type: 'ipv4',
+    indicator_value: '198.51.100.77',
+    confidence: 'high',
+    source: 'Demo feed',
+    last_seen_at: '2026-11-26T12:05:00Z',
+    data_class: 'demo',
+  },
+  {
+    id: 'demo-ti-2',
+    indicator_type: 'domain',
+    indicator_value: 'example-login.test',
+    confidence: 'medium',
+    source: 'Demo feed',
+    last_seen_at: '2026-11-26T11:20:00Z',
+    data_class: 'demo',
+  },
+];
+
+export const demoResponseRequests = [
+  {
+    id: 'demo-rr-1',
+    incident_id: 'demo-incident-001',
+    target_type: 'identity',
+    target_identifier: 'svc-backup@northwind.lab',
+    status: 'pending',
+    expires_at: '2026-11-26T14:00:00Z',
+  },
+  {
+    id: 'demo-rr-2',
+    incident_id: 'demo-incident-001',
+    target_type: 'asset',
+    target_identifier: 'NWD-WKS-014',
+    status: 'approved',
+    expires_at: '2026-11-26T13:30:00Z',
+  },
+];
+
+export const demoPlaybooks = [
+  {
+    id: 'demo-pb-1',
+    key: 'disable-account-sim',
+    title: 'Disable account (simulation)',
+    mode: 'simulation',
+    enabled: true,
+  },
+  {
+    id: 'demo-pb-2',
+    key: 'isolate-host-sim',
+    title: 'Isolate host (simulation)',
+    mode: 'simulation',
+    enabled: true,
+  },
+  {
+    id: 'demo-pb-3',
+    key: 'block-ip-sim',
+    title: 'Block IP (simulation)',
+    mode: 'simulation',
+    enabled: true,
+  },
 ];

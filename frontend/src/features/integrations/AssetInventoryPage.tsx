@@ -4,6 +4,8 @@ import { useState } from 'react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { PageHeader } from '@/components/common/PageHeader';
+import { DemoBanner } from '@/components/common/DemoBanner';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,10 +37,12 @@ function formatTimestamp(value: string | null): string {
 
 export function AssetInventoryPage() {
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const [source, setSource] = useState('');
   const [assetType, setAssetType] = useState('');
   const [cursor, setCursor] = useState<string | null>(null);
   const query = useQuery({
+    enabled: !demoEnabled,
     queryKey: ['phase6', 'assets', source, assetType, cursor],
     queryFn: () =>
       api.assets(tokens, {
@@ -48,10 +52,33 @@ export function AssetInventoryPage() {
         cursor,
       }),
   });
-  const items = query.data?.items ?? [];
+  const demoItems = demoEnabled
+    ? [
+        {
+          id: 'demo-asset-001',
+          normalized_name: 'NWD-WKS-014',
+          asset_type: 'workstation',
+          source: 'directory',
+          criticality: 'high',
+          observation_count: 22,
+          last_seen_at: '2026-11-26T12:19:00Z',
+        },
+        {
+          id: 'demo-asset-002',
+          normalized_name: 'NWD-DC-01',
+          asset_type: 'domain_controller',
+          source: 'directory',
+          criticality: 'critical',
+          observation_count: 41,
+          last_seen_at: '2026-11-26T12:18:00Z',
+        },
+      ]
+    : null;
+  const items = (demoItems ?? query.data?.items ?? []) as Array<Record<string, unknown>>;
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Asset Inventory"
         description="Directory-synchronized and event-derived assets returned by the asset API."
@@ -137,22 +164,58 @@ export function AssetInventoryPage() {
                 </TableHeader>
                 <TableBody>
                   {items.map((item) => (
-                    <TableRow key={item.id}>
+                    <TableRow
+                      key={
+                        typeof item['id'] === 'string' || typeof item['id'] === 'number'
+                          ? String(item['id'])
+                          : ''
+                      }
+                    >
                       <TableCell className="font-medium">
-                        {item.hostname ?? item.normalized_name}
+                        {(typeof item['hostname'] === 'string' ||
+                        typeof item['hostname'] === 'number'
+                          ? String(item['hostname'])
+                          : '') ??
+                          (typeof item['normalized_name'] === 'string' ||
+                          typeof item['normalized_name'] === 'number'
+                            ? String(item['normalized_name'])
+                            : '')}
                       </TableCell>
-                      <TableCell>{item.asset_type}</TableCell>
-                      <TableCell>{item.source}</TableCell>
                       <TableCell>
-                        <Badge variant={item.data_class === 'lab_live' ? 'success' : 'warning'}>
-                          {item.data_class}
+                        {typeof item['asset_type'] === 'string' ||
+                        typeof item['asset_type'] === 'number'
+                          ? String(item['asset_type'])
+                          : ''}
+                      </TableCell>
+                      <TableCell>
+                        {typeof item['source'] === 'string' || typeof item['source'] === 'number'
+                          ? String(item['source'])
+                          : ''}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            (typeof item['data_class'] === 'string' ||
+                            typeof item['data_class'] === 'number'
+                              ? String(item['data_class'])
+                              : '') === 'lab_live'
+                              ? 'success'
+                              : 'warning'
+                          }
+                        >
+                          {typeof item['data_class'] === 'string' ||
+                          typeof item['data_class'] === 'number'
+                            ? String(item['data_class'])
+                            : ''}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-slate-400">
-                        {item.ip_addresses.join(', ') || 'None'}
+                        {Array.isArray(item['ip_addresses']) && item['ip_addresses'].length > 0
+                          ? item['ip_addresses'].map(String).join(', ')
+                          : '—'}
                       </TableCell>
                       <TableCell className="text-xs text-slate-400">
-                        {formatTimestamp(item.last_seen_at)}
+                        {formatTimestamp((item['last_seen_at'] as string | null) ?? null)}
                       </TableCell>
                     </TableRow>
                   ))}

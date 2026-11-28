@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
 type SeverityFilter = '' | 'low' | 'medium' | 'high' | 'critical';
@@ -65,6 +67,7 @@ export function AttackTimelinePage() {
   const [draft, setDraft] = useState<Filters>(emptyFilters);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [cursor, setCursor] = useState<string | null>(null);
+  const { enabled: demoEnabled } = useDemoMode();
 
   const query = useQuery({
     queryKey: ['phase7', 'attack-timeline', filters, cursor],
@@ -96,6 +99,7 @@ export function AttackTimelinePage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Attack Timeline"
         description="Chronological investigation entries assembled from stored events, alerts, evidence, and correlations."

@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import { ErrorState, UnavailableState } from '@/components/common/States';
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type { FeedbackReviewDecision } from '@/types/api';
 
@@ -47,6 +49,7 @@ export function DetectionWorkbenchPage() {
   const canReadTelemetry = permissions.includes('telemetry.read');
   const canWriteRules = permissions.includes('rules.write');
   const canRead = canReadRules && canReadTelemetry;
+  const { enabled: demoEnabled } = useDemoMode();
 
   const [decisions, setDecisions] = useState<Record<string, FeedbackReviewDecision>>({});
   const [reasons, setReasons] = useState<Record<string, string>>({});
@@ -105,6 +108,7 @@ export function DetectionWorkbenchPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Detection workbench"
         description="Derived coverage, telemetry-gap context, and false-positive review state. Reviews record decisions and never mutate detection rules."

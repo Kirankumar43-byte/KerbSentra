@@ -8,7 +8,7 @@ interface SeverityBadgeProps {
 const variants = {
   critical: 'danger',
   high: 'warning',
-  medium: 'warning',
+  medium: 'info',
   low: 'success',
 } as const;
 

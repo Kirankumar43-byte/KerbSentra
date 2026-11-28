@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 
 function errorMessage(error: unknown): string {
@@ -58,6 +60,7 @@ function statusVariant(status: string): 'success' | 'warning' | 'neutral' {
 export function IdentityRiskProfilePage() {
   const { identityId } = useParams<{ identityId: string }>();
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
 
   const query = useQuery({
     queryKey: ['phase7', 'identity-risk-profile', identityId],
@@ -84,6 +87,7 @@ export function IdentityRiskProfilePage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Identity Risk Profile"
         description="Calculation breakdown, history, and evidence references returned by the identity risk API."

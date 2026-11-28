@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Activity, RefreshCw, ShieldAlert } from 'lucide-react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { demoTelemetry } from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 
@@ -50,24 +53,42 @@ function gapVariant(gapType: string): 'danger' | 'warning' | 'neutral' {
 
 export function TelemetryHealthPage() {
   const { tokens } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const healthQuery = useQuery({
     queryKey: ['telemetry', 'health'],
     queryFn: () => api.telemetryHealth(tokens),
+    enabled: !demoEnabled,
     refetchInterval: 30000,
   });
   const gapsQuery = useQuery({
     queryKey: ['telemetry', 'gaps'],
     queryFn: () => api.telemetryGaps(tokens),
+    enabled: !demoEnabled,
     refetchInterval: 30000,
   });
 
-  const errors = [healthQuery.error, gapsQuery.error].filter(Boolean);
-  const isLoading = healthQuery.isPending || gapsQuery.isPending;
-  const sources = healthQuery.data?.sources ?? [];
-  const gaps = gapsQuery.data?.gaps ?? [];
-  const limitations = Array.from(
-    new Set([...(healthQuery.data?.limitations ?? []), ...(gapsQuery.data?.limitations ?? [])]),
-  );
+  const errors = demoEnabled ? [] : [healthQuery.error, gapsQuery.error].filter(Boolean);
+  const isLoading = !demoEnabled && (healthQuery.isPending || gapsQuery.isPending);
+  const sources = demoEnabled
+    ? demoTelemetry.map((t) => ({
+        id: t.id,
+        source_name: t.source,
+        source_type: t.source.toLowerCase().replace(/ /g, '_'),
+        data_class: 'synthetic_fixture',
+        status: t.state === 'connected' ? 'active' : t.state === 'degraded' ? 'degraded' : 'stale',
+        last_event_at: t.observed_at,
+        lag_seconds: t.lagSeconds,
+        clock_skew_seconds: 0,
+        events_received: t.eventsLastHour,
+        checked_at: t.observed_at,
+      }))
+    : (healthQuery.data?.sources ?? []);
+  const gaps = demoEnabled ? [] : (gapsQuery.data?.gaps ?? []);
+  const limitations = demoEnabled
+    ? ['Synthetic demo telemetry. No live agent health is represented.']
+    : Array.from(
+        new Set([...(healthQuery.data?.limitations ?? []), ...(gapsQuery.data?.limitations ?? [])]),
+      );
 
   const refetchAll = () => {
     void healthQuery.refetch();
@@ -76,14 +97,22 @@ export function TelemetryHealthPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Telemetry health"
         description="Intake status and coverage gaps from the implemented telemetry API. Source status reflects stored records, not agent liveness. Values refresh every 30 seconds."
         actions={
-          <Button type="button" variant="outline" size="sm" onClick={refetchAll}>
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Badge variant={demoEnabled ? 'warning' : 'neutral'}>
+              {demoEnabled ? 'Demo data' : 'API-backed'}
+            </Badge>
+            {!demoEnabled ? (
+              <Button type="button" variant="outline" size="sm" onClick={refetchAll}>
+                <RefreshCw className="h-3.5 w-3.5" />
+                Refresh
+              </Button>
+            ) : null}
+          </div>
         }
       />
 

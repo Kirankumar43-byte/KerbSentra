@@ -62,7 +62,7 @@ export function DemoPage() {
             <p className="max-w-3xl text-sm leading-relaxed text-slate-400">
               Every identity, endpoint, event, alert, investigation, incident, and metric on this
               page is fictional demonstration data. Nothing here represents live telemetry, a real
-              customer, or a real security incident.
+              customer, or a real security incident. Synthetic data. Not live telemetry.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

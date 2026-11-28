@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { api } from '@/services/api';
 import type { AnalyticsOperationResult } from '@/types/api';
 
@@ -85,6 +87,7 @@ export function CorrelationGraphPage() {
   const canReadGraph = user?.permissions.includes('graph.read') ?? false;
   const canReplay = user?.permissions.includes('analytics.replay') ?? false;
   const [basis, setBasis] = useState<BasisFilter>('');
+  const { enabled: demoEnabled } = useDemoMode();
 
   const query = useQuery({
     queryKey: ['phase7', 'correlation-graph', basis],
@@ -156,6 +159,7 @@ export function CorrelationGraphPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Correlation Graph"
         description="Deterministic projection of stored correlations. Edge basis distinguishes observed links from inferred links."

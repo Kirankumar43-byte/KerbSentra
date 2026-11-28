@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { demoAlerts, demoDetections } from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import type { AlertStatus, FeedbackLabel } from '@/types/api';
@@ -69,6 +72,7 @@ function severityVariant(severity: string): 'danger' | 'warning' | 'neutral' {
 
 export function AlertsPage() {
   const { tokens, user } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const queryClient = useQueryClient();
   const canManage = user?.permissions.includes('alerts.feedback') ?? false;
   const [draft, setDraft] = useState<Filters>(emptyFilters);
@@ -93,6 +97,7 @@ export function AlertsPage() {
         identityName: filters.identityName || undefined,
         assetName: filters.assetName || undefined,
       }),
+    enabled: !demoEnabled,
   });
 
   const detailQuery = useQuery({
@@ -137,9 +142,22 @@ export function AlertsPage() {
     },
   });
 
-  const alerts = alertsQuery.data?.items ?? [];
+  const liveAlerts = alertsQuery.data?.items ?? [];
   const detail = detailQuery.data;
   const nextCursor = alertsQuery.data?.next_cursor ?? null;
+  const alerts = demoEnabled
+    ? demoAlerts.map((a) => ({
+        id: a.id,
+        detected_at: a.observed_at,
+        rule_key: a.rule,
+        rule_version: 'v1',
+        severity: a.severity,
+        status: a.status,
+        identity_name: demoDetections[0]?.name ? undefined : undefined,
+        asset_name: undefined,
+        evidence: [{ id: `ev-${a.id}` }],
+      }))
+    : liveAlerts;
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -173,10 +191,19 @@ export function AlertsPage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Alerts"
-        description="Deterministic detections produced by replay over stored normalized events. Alert entities remain text references until identity and asset phases are implemented."
-        actions={<Badge variant="neutral">API-backed</Badge>}
+        description={
+          demoEnabled
+            ? 'Synthetic alert queue for demonstration. No live detection engine output is represented.'
+            : 'Deterministic detections produced by replay over stored normalized events. Alert entities remain text references until identity and asset phases are implemented.'
+        }
+        actions={
+          <Badge variant={demoEnabled ? 'warning' : 'neutral'}>
+            {demoEnabled ? 'Demo data' : 'API-backed'}
+          </Badge>
+        }
       />
 
       <Card>

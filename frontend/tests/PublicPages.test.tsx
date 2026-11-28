@@ -11,7 +11,7 @@ function renderPage(page: ReactNode) {
 }
 
 describe('public marketing pages', () => {
-  it('renders the exact hero and clearly labeled demo statistics on the homepage', () => {
+  it('renders the cinematic hero and clearly labeled demo content on the homepage', () => {
     renderPage(<HomePage />);
 
     expect(
@@ -19,11 +19,19 @@ describe('public marketing pages', () => {
         name: 'Defend Identity. Detect Threats. Secure Your Enterprise.',
       }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('DEMO DATA').length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: 'Explore Platform' })).toHaveAttribute(
+      'href',
+      '#platform',
+    );
     expect(screen.getByRole('link', { name: /Open Security Console/ })).toHaveAttribute(
       'href',
       '/dashboard',
     );
+    expect(screen.getByRole('link', { name: 'View Demo Environment' })).toHaveAttribute(
+      'href',
+      '/demo',
+    );
+    expect(screen.getAllByText(/DEMO DATA/i).length).toBeGreaterThan(0);
   });
 
   it('renders synthetic records and explicit demo labeling on the demo page', () => {

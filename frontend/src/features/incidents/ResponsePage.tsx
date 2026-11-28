@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 
+import { DemoBanner } from '@/components/common/DemoBanner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, UnavailableState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { demoPlaybooks, demoResponseRequests } from '@/data/demoData';
+import { useDemoMode } from '@/features/demo/demoModeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import type { ResponseApprovalStatus } from '@/types/api';
@@ -49,6 +52,7 @@ type ResponseTargetType = 'identity' | 'asset' | 'ip_address' | 'session';
 
 export function ResponsePage() {
   const { tokens, user } = useAuth();
+  const { enabled: demoEnabled } = useDemoMode();
   const queryClient = useQueryClient();
   const canRequest = user?.permissions.includes('response.request') ?? false;
   const canApprove = user?.permissions.includes('response.approve') ?? false;
@@ -65,10 +69,12 @@ export function ResponsePage() {
   const playbooksQuery = useQuery({
     queryKey: ['phase9', 'playbooks'],
     queryFn: () => api.playbooks(tokens),
+    enabled: !demoEnabled,
   });
   const requestsQuery = useQuery({
     queryKey: ['phase9', 'response-requests', cursor],
     queryFn: () => api.responseRequests(tokens, { limit: 100, cursor }),
+    enabled: !demoEnabled,
   });
 
   const refresh = () => {
@@ -107,8 +113,8 @@ export function ResponsePage() {
   const mutationError = [requestMutation, decisionMutation, executeMutation].find(
     (mutation) => mutation.isError,
   )?.error;
-  const playbooks = playbooksQuery.data?.items ?? [];
-  const requests = requestsQuery.data?.items ?? [];
+  const playbooks = demoEnabled ? demoPlaybooks : (playbooksQuery.data?.items ?? []);
+  const requests = demoEnabled ? demoResponseRequests : (requestsQuery.data?.items ?? []);
 
   const submitRequest = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -120,10 +126,18 @@ export function ResponsePage() {
 
   return (
     <>
+      {demoEnabled ? <DemoBanner /> : null}
       <PageHeader
         title="Response Simulation"
         description="Request, approve, and execute simulated containment actions. No live remediation is performed."
-        actions={<Badge variant="warning">Simulation only</Badge>}
+        actions={
+          <div className="flex gap-2">
+            <Badge variant={demoEnabled ? 'warning' : 'neutral'}>
+              {demoEnabled ? 'Demo data' : 'API-backed'}
+            </Badge>
+            <Badge variant="warning">Simulation only</Badge>
+          </div>
+        }
       />
 
       {mutationError ? <ErrorState message={errorMessage(mutationError)} /> : null}
@@ -137,7 +151,7 @@ export function ResponsePage() {
         </Card>
       ) : null}
 
-      {canRequest ? (
+      {canRequest && !demoEnabled ? (
         <Card>
           <CardHeader>
             <CardTitle>Request simulation</CardTitle>
@@ -298,11 +312,13 @@ export function ResponsePage() {
                         {request.target_type}: {request.target_identifier}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={approvalVariant(request.status)}>{request.status}</Badge>
+                        <Badge variant={approvalVariant(request.status as ResponseApprovalStatus)}>
+                          {request.status}
+                        </Badge>
                       </TableCell>
                       <TableCell>{formatTimestamp(request.expires_at)}</TableCell>
                       <TableCell className="space-x-2 text-right">
-                        {canApprove && request.status === 'pending' ? (
+                        {!demoEnabled && canApprove && request.status === 'pending' ? (
                           <>
                             <Button
                               type="button"
@@ -332,7 +348,7 @@ export function ResponsePage() {
                             </Button>
                           </>
                         ) : null}
-                        {canExecute && request.status === 'approved' ? (
+                        {!demoEnabled && canExecute && request.status === 'approved' ? (
                           <Button
                             type="button"
                             size="sm"
